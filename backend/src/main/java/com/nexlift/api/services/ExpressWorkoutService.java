@@ -148,13 +148,19 @@ public class ExpressWorkoutService {
         int gastado = 0;
 
         // 1) Un ejemplar por patrón.
+        //
+        // Aquí la raíz se apunta pero no descarta: dos ejercicios que cubren
+        // patrones distintos son movimientos distintos por definición. Con el
+        // filtro activo, "press de banca" y "press militar" compartían la raíz
+        // "pres" y un torso nunca llegaba a tener empuje horizontal y vertical
+        // a la vez, que es justo lo que esta siembra promete.
         for (MovementPatternService.Patron p : patrones.exigiblesEn(zona)) {
             if (seleccion.size() >= MAXIMO_EJERCICIOS) break;
 
             for (Exercise e : candidatos) {
                 if (!patrones.cumple(e, p)) continue;
                 if (!familias.add(scoring.familia(e))) continue;
-                if (!raices.add(raiz(e))) continue;
+                raices.add(raiz(e));
 
                 int c = costeDe(e, seleccion.size(), objetivo, experiencia, ritmo);
                 if (gastado + c > presupuesto && seleccion.size() >= MINIMO_EJERCICIOS) break;
