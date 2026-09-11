@@ -51,6 +51,18 @@ export class UnitsService {
       : this.redondear(valor);
   }
 
+  /**
+   * Salto de las flechas del campo de peso de una serie.
+   *
+   * Es el disco más pequeño que hay en un gimnasio normal, por dos: 1.25 kg a
+   * cada lado de la barra son 2.5 kg, y 0.5 cubre los microdiscos. En libras
+   * el disco pequeño es de 2.5 lb, así que el salto es 5. Con 0.5 fijo, en
+   * libras había que pulsar diez veces para subir un disco.
+   */
+  pasoPeso(): number {
+    return this.esImperial() ? 5 : 0.5;
+  }
+
   /** "80 kg" o "176.4 lb", ya formateado. */
   pesoConUnidad(kg: number | null | undefined, decimales = 1): string {
     const v = this.peso(kg);
