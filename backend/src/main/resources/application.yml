@@ -70,6 +70,18 @@ spring:
 
 server:
   port: 8081
+  # Detras de un proxy inverso (Nginx Proxy Manager en el NAS) la peticion
+  # llega desde la IP del proxy y por http. Con esto Spring lee las cabeceras
+  # X-Forwarded-* y recupera la IP y el esquema reales. Importa en dos sitios:
+  # el limite de intentos de RateLimitFilter (sin esto frenaria a todos los
+  # usuarios a la vez, porque compartirian la IP del proxy) y las URLs de las
+  # fotos, que se construyen a partir de la peticion.
+  #
+  # Condicion: el puerto 8081 NO debe estar expuesto a internet, solo al
+  # proxy. Si alguien pudiera llegar directo, podria inventarse la cabecera
+  # X-Forwarded-For y saltarse el limite de intentos con una IP distinta
+  # en cada peticion.
+  forward-headers-strategy: framework
   compression:
     # Las respuestas de esta API son JSON repetitivo (listas de series, el
     # catalogo de ejercicios): comprime muy bien y el movil va por datos.
