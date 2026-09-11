@@ -40,6 +40,14 @@ public class Routine {
     @Column(nullable = false)
     private boolean isActive = true;
 
+    /**
+     * Sesion suelta creada desde "Entrenamiento express". Existe como rutina
+     * porque el entrenamiento necesita un dia sobre el que abrirse, pero no
+     * es algo que la persona haya guardado: no sale en el listado.
+     */
+    @Column(nullable = false)
+    private boolean isExpress = false;
+
     @OneToMany(mappedBy = "routine", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("dayOrder ASC")
     private List<RoutineDay> days = new ArrayList<>();

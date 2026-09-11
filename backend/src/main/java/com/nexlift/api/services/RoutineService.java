@@ -43,7 +43,7 @@ public class RoutineService {
      */
     @Transactional(readOnly = true)
     public List<RoutineDto> getUserRoutines(User user) {
-        return routineMapper.toDtoList(routineRepository.findByUserIdOrderByIsActiveDesc(user.getId()));
+        return routineMapper.toDtoList(routineRepository.findByUserIdAndIsExpressFalseOrderByIsActiveDesc(user.getId()));
     }
 
     @Transactional(readOnly = true)
@@ -263,12 +263,18 @@ public class RoutineService {
      * ejercicio. El reparto real lo hace {@link ExpressWorkoutService}.
      */
     public UUID createExpressRoutine(User user, String zone, int durationMinutes) {
+        // Las express anteriores que nunca se empezaron sobran. Se limpian aqui
+        // y no con una tarea programada: es el unico momento en que se crean,
+        // asi que es el unico en que pueden acumularse.
+        routineRepository.deleteAll(routineRepository.expressSinEmpezar(user.getId()));
+
         Routine expressRoutine = Routine.builder()
                 .user(userRepository.getReferenceById(user.getId()))
                 .title("Express: " + zone)
                 .name("Express: " + zone)
                 .description("Sesión suelta de " + zone.toLowerCase() + ", " + durationMinutes + " min")
                 .isActive(false)
+                .isExpress(true)
                 .build();
 
         RoutineDay expressDay = RoutineDay.builder()
