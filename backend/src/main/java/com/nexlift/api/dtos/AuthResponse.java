@@ -10,7 +10,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuthResponse {
+    /** JWT de acceso: dura una hora. Va en la cabecera Authorization. */
     private String token;
+    /** Token de refresco: dura un mes y se rota en cada uso. Solo se manda a /auth/refresh y /auth/logout. */
+    private String refreshToken;
     private String message;
     private UserDto user;
 

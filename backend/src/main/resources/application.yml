@@ -95,4 +95,8 @@ jwt:
   # Sin valor por defecto a proposito: un secreto de fallback en el YAML
   # acabaria firmando tokens en produccion si la variable no se carga.
   secret: ${JWT_SECRET}
-  expiration: 86400000
+  # Una hora. Antes eran 24 y no habia refresco: en el movil, eso era volver a
+  # escribir la contrasena cada dia. Ahora el cliente renueva solo con el
+  # token de refresco, que dura un mes y se rota en cada uso.
+  expiration: 3600000
+  refresh-expiration-days: 30

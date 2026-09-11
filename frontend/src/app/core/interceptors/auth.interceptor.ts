@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, tap, throwError } from 'rxjs';
+import { catchError, switchMap, tap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ConnectivityService } from '../services/connectivity.service';
 
@@ -41,17 +41,36 @@ export function mensajeDeError(error: unknown, porDefecto = 'Algo ha salido mal.
   return porDefecto;
 }
 
+/**
+ * Rutas de sesión: no llevan token de acceso y un 401 suyo es definitivo.
+ *
+ * El filtro JWT del servidor responde 401 en cuanto ve un Bearer caducado,
+ * antes de mirar si la ruta es pública. Si /auth/refresh llevara el token
+ * viejo, la renovación fallaría siempre por el propio token que viene a
+ * renovar.
+ */
+const RUTAS_DE_SESION = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+
+const esRutaDeSesion = (url: string) => RUTAS_DE_SESION.some(r => url.includes(r));
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const conexion = inject(ConnectivityService);
-  const token = authService.getToken();
 
-  const peticion = token
-    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-    : req;
+  const conToken = (r: typeof req) => {
+    const token = authService.getToken();
+    return token && !esRutaDeSesion(r.url)
+      ? r.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : r;
+  };
 
-  return next(peticion).pipe(
+  const salir = () => {
+    authService.logout();
+    router.navigate(['/login']);
+  };
+
+  return next(conToken(req)).pipe(
     // Cualquier respuesta del servidor, aunque sea un error, demuestra que hay
     // conexión. Es la señal más fiable que tenemos.
     tap({ next: () => conexion.marcarConConexion() }),
@@ -66,11 +85,32 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       // Solo el 401 significa "tu sesión ya no vale". El 403 significa "esto no
       // es tuyo", que es un error de la pantalla, no de la sesión: cerrar sesión
       // ahí expulsaba al usuario por pulsar donde no debía.
-      if (error.status === 401) {
-        authService.logout();
-        router.navigate(['/login']);
+      if (error.status !== 401) {
+        return throwError(() => error);
       }
-      return throwError(() => error);
+
+      // Un 401 del propio login, registro o refresco no tiene arreglo.
+      if (esRutaDeSesion(req.url)) {
+        if (req.url.includes('/auth/refresh')) salir();
+        return throwError(() => error);
+      }
+
+      // El token de acceso ha caducado (dura una hora). Se renueva con el de
+      // refresco y se repite la petición con el nuevo; la persona no ve nada.
+      // Si la renovación también falla, entonces sí: fuera.
+      //
+      // El catchError va ANTES del switchMap a propósito: así solo recoge los
+      // fallos de la renovación. Los errores del reintento (un 404 de "no hay
+      // sesión abierta", por ejemplo) tienen que llegar a quien hizo la
+      // petición, que sabe qué significan. Con el orden al revés, ese 404
+      // cerraba la sesión nada más renovarla.
+      return authService.refrescar().pipe(
+        catchError(fallo => {
+          salir();
+          return throwError(() => fallo);
+        }),
+        switchMap(() => next(conToken(req)))
+      );
     })
   );
 };

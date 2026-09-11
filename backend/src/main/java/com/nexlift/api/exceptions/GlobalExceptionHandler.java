@@ -51,6 +51,16 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Datos inválidos", ex.getMessage());
     }
 
+    /**
+     * Sesión que ya no vale (token de refresco caducado o revocado). El 401 es lo
+     * que hace que el cliente cierre la sesión y vuelva al login, a diferencia
+     * del 403, que significa "esto no es tuyo" y se queda en la pantalla.
+     */
+    @ExceptionHandler(UnauthorizedException.class)
+    public ProblemDetail handleUnauthorized(UnauthorizedException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, "Sesión no válida", ex.getMessage());
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ProblemDetail handleBadCredentials(BadCredentialsException ex) {
         return problem(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas",
