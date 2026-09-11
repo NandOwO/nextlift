@@ -1,0 +1,521 @@
+<div class="min-h-screen bg-canvas pb-32">
+  <!-- Errores de guardado / carga / borrado: antes solo iban a la consola -->
+  <div *ngIf="saveError || deleteError" role="alert"
+       class="sticky top-0 z-[60] mx-4 mt-4 flex items-start gap-3 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3">
+    <span class="mt-0.5 shrink-0 text-danger font-black">!</span>
+    <p class="m-0 flex-1 text-sm text-danger">{{ saveError || deleteError }}</p>
+    <button type="button" (click)="saveError = ''; deleteError = ''"
+            aria-label="Cerrar aviso"
+            class="shrink-0 border-0 bg-transparent text-danger/70 hover:text-danger cursor-pointer">&times;</button>
+  </div>
+
+  <!-- Header -->
+  <div class="sticky top-0 z-50 bg-canvas pt-6 pb-2">
+    <div class="screen">
+    <div class="flex items-center gap-3">
+      <!-- Back Arrow -->
+      <button (click)="goBack()" class="w-10 h-10 bg-surface flex items-center justify-center text-text-primary hover:text-white rounded-full transition-colors shrink-0 cursor-pointer border-0">
+        <svg lucideArrowLeft class="w-5 h-5"></svg>
+      </button>
+      
+      <!-- Routine Name Input -->
+      <div class="flex-1 min-w-0 flex items-center bg-surface rounded-2xl px-4 py-2">
+        <input 
+          type="text" 
+          [(ngModel)]="routineName"
+          class="w-full bg-transparent text-lg font-black text-white focus:outline-none placeholder:text-faint truncate m-0 border-0"
+          placeholder="Nombre de la rutina"
+        />
+        <svg lucidePencil class="w-4 h-4 text-subtle shrink-0 ml-2"></svg>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Delete Routine -->
+        <button 
+          *ngIf="routineId !== 'nueva'"
+          (click)="deleteRoutine()"
+          class="w-10 h-10 flex items-center justify-center text-danger bg-surface hover:bg-surface/80 rounded-xl transition-colors border-0 cursor-pointer"
+          title="Eliminar Rutina"
+        >
+          <svg lucideTrash2 class="w-5 h-5"></svg>
+        </button>
+        <!-- Share Routine -->
+        <button 
+          *ngIf="routineId !== 'nueva'"
+          (click)="openShare()"
+          class="w-10 h-10 flex items-center justify-center text-text-primary bg-surface hover:text-white hover:bg-surface/80 rounded-xl transition-colors border-0 cursor-pointer"
+          title="Compartir Rutina"
+        >
+          <svg lucideShare2 class="w-5 h-5"></svg>
+        </button>
+
+        <!-- Save Routine -->
+        <button 
+          (click)="saveRoutine()"
+          [disabled]="isSaving"
+          class="w-10 h-10 bg-accent text-white rounded-xl flex items-center justify-center hover:bg-accent/90 transition-colors disabled:opacity-50 border-0 cursor-pointer"
+        >
+          <svg lucideSave class="w-5 h-5"></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Divider Line (like in image) -->
+    <div class="w-full h-px bg-border-custom mt-4"></div>
+
+    <!-- Days Tabs -->
+    <div class="flex gap-2 mt-4 overflow-x-auto pb-2 scrollbar-hide">
+      <div *ngFor="let day of days" class="relative group flex items-center shrink-0">
+        <div 
+          class="flex items-center px-5 py-2.5 rounded-2xl cursor-pointer transition-colors"
+          [ngClass]="activeDayId === day.id ? 'bg-accent text-white' : 'bg-surface text-text-primary hover:text-white'"
+          (click)="activeDayId = day.id"
+        >
+          <input 
+            type="text" 
+            [(ngModel)]="day.label"
+            class="bg-transparent text-sm font-bold whitespace-nowrap focus:outline-none text-center border-0 p-0 m-0 w-min"
+            [style.width.ch]="day.label.length || 8"
+            [ngClass]="activeDayId === day.id ? 'text-white' : 'text-text-primary'"
+            (click)="activeDayId = day.id"
+          />
+          <svg *ngIf="activeDayId === day.id" lucidePencil class="w-3.5 h-3.5 ml-2 opacity-70 pointer-events-none"></svg>
+        </div>
+        
+        <!-- Delete Day button (hidden unless hover/multiple days) -->
+        <button 
+          *ngIf="days.length > 1"
+          (click)="deleteDay(day.id); $event.stopPropagation()"
+          class="absolute -top-2 -right-2 w-6 h-6 bg-danger text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity border-2 border-canvas cursor-pointer z-10"
+        >
+          <svg lucideX class="w-3.5 h-3.5"></svg>
+        </button>
+      </div>
+      
+      <!-- Add Day -->
+      <button *ngIf="days.length < 7" (click)="addDay()" class="w-10 h-[40px] shrink-0 bg-surface border-0 rounded-2xl flex items-center justify-center text-text-primary hover:text-white transition-colors cursor-pointer ml-1">
+        <svg lucidePlus class="w-5 h-5"></svg>
+      </button>
+    </div>
+    </div>
+  </div>
+
+  <div class="screen mt-2 relative">
+    
+    <!-- Superset Action Bar (Appears only in superset mode) -->
+    <div *ngIf="isSupersetMode" class="flex items-center justify-between bg-surface/80 p-3 rounded-2xl mb-4 border border-accent/50 animate-fade-in">
+      <span class="text-white font-bold text-sm">Selecciona ejercicios</span>
+      <div class="flex items-center gap-2">
+        <button 
+          (click)="isSupersetMode = false; supersetSelection = []"
+          class="px-3 py-1.5 text-sm font-bold text-text-primary hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button 
+          (click)="confirmSuperset()"
+          [disabled]="supersetSelection.length < 2"
+          class="px-3 py-1.5 text-sm font-bold bg-accent text-white rounded-lg disabled:opacity-50 border-0 cursor-pointer"
+        >
+          Unir ({{ supersetSelection.length }})
+        </button>
+      </div>
+    </div>
+
+    <!-- Draggable Exercises List -->
+    <div 
+      cdkDropList 
+      class="flex flex-col gap-4" 
+      (cdkDropListDropped)="drop($event)"
+      [cdkDropListDisabled]="isSupersetMode"
+      *ngIf="exercises.length > 0"
+    >
+      <app-exercise-item
+        *ngFor="let ex of exercises; let i = index"
+        cdkDrag
+        [exercise]="ex"
+        [isSupersetMode]="isSupersetMode"
+        [isSelectedForSuperset]="supersetSelection.includes(ex.internal_id)"
+        [isSupersetNext]="ex.superset_group_id && exercises[i+1]?.superset_group_id === ex.superset_group_id"
+        (update)="updateExercise($event)"
+        (remove)="removeExercise(ex.internal_id)"
+        (toggleSuperset)="toggleSupersetSelection(ex.internal_id)"
+        (unlinkSuperset)="unlinkSuperset(ex.internal_id)"
+      >
+        <!-- Custom preview when dragging -->
+        <div *cdkDragPreview class="bg-surface/90 backdrop-blur-sm border border-accent rounded-2xl p-4 shadow-2xl flex items-center gap-3">
+          <div class="w-12 h-12 bg-white rounded-lg overflow-hidden p-1">
+             <img *ngIf="ex.image_url" [src]="ex.image_url" [alt]="ex.exercise_name || 'Ejercicio'" loading="lazy" class="w-full h-full object-contain" />
+          </div>
+          <span class="font-bold text-white text-lg">{{ ex.exercise_name }}</span>
+        </div>
+      </app-exercise-item>
+
+      <!-- Añadir y revisar -->
+      <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+        <button
+          (click)="openSelector()"
+          class="flex-1 py-4 bg-surface border border-border-custom border-dashed text-text-primary hover:text-white font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <svg lucidePlus class="w-5 h-5"></svg>
+          Añadir Ejercicio
+        </button>
+
+        <button
+          *ngIf="puedeRevisar"
+          (click)="revisarDia()"
+          type="button"
+          class="flex-1 py-4 bg-accent/10 border border-accent/40 text-accent hover:bg-accent/20 font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <svg lucideSparkles class="w-5 h-5"></svg>
+          Revisar este día
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="exercises.length === 0" class="flex flex-col items-center justify-center py-10 text-center">
+      <div class="w-16 h-16 bg-surface border border-border-custom rounded-full flex items-center justify-center mb-4">
+        <svg lucideDumbbell class="w-8 h-8 text-faint"></svg>
+      </div>
+      <p class="text-white font-bold text-lg m-0">Día vacío</p>
+      <p class="text-subtle text-sm mt-1 mb-6">No has añadido ejercicios para este día.</p>
+      
+      <!-- Add Exercise Button (Empty State) -->
+      <button 
+        (click)="openSelector()"
+        class="w-full py-4 bg-accent/20 text-accent hover:bg-accent/30 font-bold rounded-2xl flex items-center justify-center gap-2 transition-colors cursor-pointer border-0"
+      >
+        <svg lucidePlus class="w-5 h-5"></svg>
+        Añadir Ejercicio
+      </button>
+    </div>
+  </div>
+</div>
+
+<!--
+  UNA sola zona de accion inferior.
+
+  Antes habia tres capas fijas superpuestas: este boton flotante a bottom-190px,
+  la barra de empezar a bottom-115px y la navegacion principal. Entre las tres
+  ocupaban un tercio de la pantalla y tapaban por completo el tercer ejercicio
+  de la lista. La navegacion ya no se pinta aqui (la ruta la oculta), y las dos
+  acciones que quedan comparten una sola barra.
+-->
+<div *ngIf="!isSupersetMode && activeDayId"
+     class="fixed bottom-0 left-0 right-0 z-40 border-t border-border-custom bg-canvas/95 backdrop-blur px-4 pt-3"
+     style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
+  <div class="screen flex flex-col gap-2">
+
+    <!--
+      Modo foco antes de empezar. Aqui y no en un dialogo previo: obligar a
+      pasar por una pantalla de opciones cada vez que vas a entrenar es
+      justo el tipo de friccion que hace que la gente deje de usar la app.
+      Tambien se cambia desde Ajustes.
+    -->
+    <button *ngIf="routineId !== 'nueva'"
+            type="button"
+            (click)="prefs.alternar('modoFoco')"
+            role="switch"
+            [attr.aria-checked]="prefs.preferencias().modoFoco"
+            class="flex w-full items-center gap-3 rounded-xl border-0 bg-transparent px-1 py-1 text-left cursor-pointer">
+      <span class="flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200"
+            [class.bg-accent]="prefs.preferencias().modoFoco"
+            [class.bg-border-custom]="!prefs.preferencias().modoFoco"
+            aria-hidden="true">
+        <span class="h-4 w-4 rounded-full bg-white transition-transform duration-200"
+              [class.translate-x-4]="prefs.preferencias().modoFoco"></span>
+      </span>
+      <span class="text-sm text-muted">
+        Modo foco · un ejercicio a la vez
+      </span>
+    </button>
+
+  <div class="flex items-center gap-3">
+
+    <button
+      *ngIf="exercises.length > 1"
+      type="button"
+      (click)="isSupersetMode = true"
+      class="btn-secondary shrink-0 px-4"
+      title="Agrupar ejercicios en superserie"
+    >
+      <svg lucideSparkles class="w-5 h-5"></svg>
+      <span class="sr-only">Crear superserie</span>
+    </button>
+
+    <button
+      *ngIf="routineId !== 'nueva'"
+      type="button"
+      (click)="startWorkout()"
+      class="btn-primary flex-1"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+      Empezar entrenamiento
+    </button>
+
+    <button
+      *ngIf="routineId === 'nueva'"
+      type="button"
+      (click)="saveRoutine()"
+      [disabled]="isSaving"
+      class="btn-primary flex-1"
+    >
+      {{ isSaving ? 'Guardando…' : 'Guardar rutina' }}
+    </button>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise Selector Sheet -->
+<app-exercise-selector 
+  #selector
+  [alreadyAddedIds]="getAddedExerciseIds()"
+  (onSelect)="onExercisesSelected($event)"
+></app-exercise-selector>
+
+<!-- Days Selector Bottom Sheet (for new routines) -->
+<div *ngIf="showDaySelector" class="fixed inset-0 z-[100] flex flex-col justify-end">
+  <div @fade class="absolute inset-0 bg-canvas/80 backdrop-blur-sm" (click)="cancelCreation()"></div>
+  <div @slideUp class="bg-surface rounded-t-[32px] p-6 relative z-10 border-t border-border-custom">
+    <div class="w-12 h-1.5 bg-border-custom rounded-full mx-auto mb-6"></div>
+    <h2 class="text-xl font-black text-white text-center mb-2">Días de Entrenamiento</h2>
+    <p class="text-muted text-center mb-8 text-sm">
+      ¿Cuántos días a la semana planeas entrenar esta rutina? (Puedes añadir más después)
+    </p>
+
+    <div class="flex items-center justify-center gap-6 mb-8">
+      <button 
+        (click)="selectedDaysCount = selectedDaysCount > 1 ? selectedDaysCount - 1 : 1"
+        class="w-12 h-12 rounded-full bg-canvas border border-border-custom flex items-center justify-center text-text-primary hover:text-white transition-colors cursor-pointer border-0"
+      >
+        <span class="text-2xl font-bold">-</span>
+      </button>
+      <span class="text-4xl font-black text-white w-12 text-center">{{ selectedDaysCount }}</span>
+      <button 
+        (click)="selectedDaysCount = selectedDaysCount < 7 ? selectedDaysCount + 1 : 7"
+        class="w-12 h-12 rounded-full bg-canvas border border-border-custom flex items-center justify-center text-text-primary hover:text-white transition-colors cursor-pointer border-0"
+      >
+        <span class="text-2xl font-bold">+</span>
+      </button>
+    </div>
+
+    <button 
+      (click)="generateDays()"
+      class="w-full bg-accent text-white font-bold py-4 rounded-xl shadow-accent hover:shadow-accent-lg transition-all border-0 cursor-pointer"
+    >
+      Continuar
+    </button>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteModal" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
+  <div @fade class="absolute inset-0 bg-black/70 backdrop-blur-sm" (click)="showDeleteModal = false"></div>
+  <div @scaleIn class="bg-surface border border-border-custom rounded-3xl p-6 relative z-10 max-w-sm w-full shadow-2xl">
+    <div class="w-16 h-16 bg-danger/10 text-danger rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg lucideTrash2 class="w-8 h-8"></svg>
+    </div>
+    <h3 class="text-xl font-black text-white text-center mb-2">¿Eliminar Rutina?</h3>
+    <p class="text-muted text-center mb-6">
+      Esta acción no se puede deshacer. Todos los días y ejercicios configurados se perderán para siempre.
+    </p>
+    <div class="flex gap-3">
+      <button 
+        (click)="showDeleteModal = false"
+        class="flex-1 py-3.5 bg-canvas text-white font-bold rounded-xl hover:bg-canvas/80 transition-colors border-0 cursor-pointer"
+      >
+        Cancelar
+      </button>
+      <button 
+        (click)="confirmDelete()"
+        class="flex-1 py-3.5 bg-danger text-white font-bold rounded-xl hover:bg-danger shadow-[0_0_15px_rgba(239,68,68,0.3)] transition-colors border-0 cursor-pointer"
+      >
+        Sí, eliminar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Full Page Loading Overlay -->
+<div *ngIf="isLoading" class="fixed inset-0 z-[300] bg-canvas flex flex-col items-center justify-center">
+  <div class="w-16 h-16 border-4 border-surface border-t-accent rounded-full animate-spin mb-4"></div>
+  <p class="text-white font-bold text-lg animate-pulse">Cargando rutina...</p>
+</div>
+
+<!-- Unsaved Changes Modal -->
+<div *ngIf="showUnsavedModal" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
+  <div @fade class="absolute inset-0 bg-black/70 backdrop-blur-sm" (click)="showUnsavedModal = false"></div>
+  <div @scaleIn class="bg-surface border border-border-custom rounded-3xl p-6 relative z-10 max-w-sm w-full shadow-2xl">
+    <div class="w-16 h-16 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg lucideX class="w-8 h-8"></svg>
+    </div>
+    <h3 class="text-xl font-black text-white text-center mb-2">¿Descartar cambios?</h3>
+    <p class="text-muted text-center mb-6">
+      Tienes cambios sin guardar. Si sales ahora, perderás todo el progreso de esta rutina.
+    </p>
+    <div class="flex gap-3">
+      <button 
+        (click)="showUnsavedModal = false"
+        class="flex-1 py-3.5 bg-canvas text-white font-bold rounded-xl hover:bg-canvas/80 transition-colors border-0 cursor-pointer"
+      >
+        Seguir editando
+      </button>
+      <button 
+        (click)="confirmDiscard()"
+        class="flex-1 py-3.5 bg-danger text-white font-bold rounded-xl hover:bg-danger shadow-[0_0_15px_rgba(239,68,68,0.3)] transition-colors border-0 cursor-pointer"
+      >
+        Sí, salir
+      </button>
+    </div>
+  </div>
+</div>
+<app-share-sheet *ngIf="showShareSheet && fullRoutineData" [routine]="fullRoutineData" (close)="showShareSheet = false" (generateImage)="generateImage()"></app-share-sheet>
+
+<!-- Hidden view for Image Generation -->
+<div *ngIf="isGeneratingImage && fullRoutineData" class="fixed top-[-9999px] left-[-9999px]">
+  <div id="routine-share-preview-canvas" class="bg-[#121212] w-[400px] p-6 flex flex-col font-sans">
+    <div class="flex items-center gap-2 mb-2">
+      <svg lucideDumbbell class="w-6 h-6 text-accent"></svg>
+      <h1 class="text-white text-2xl font-black">{{ fullRoutineData.title }}</h1>
+    </div>
+    <p class="text-accent text-sm font-bold mb-6">Creada con NexLift App</p>
+
+    <div *ngIf="fullRoutineData.shareDescription" class="bg-[#1E1E1E] border border-border-custom p-4 rounded-2xl mb-6">
+      <p class="text-accent text-xs font-bold uppercase tracking-wider mb-2">Notas del creador</p>
+      <p class="text-white text-sm m-0">{{ fullRoutineData.shareDescription }}</p>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div *ngFor="let day of fullRoutineData.days" class="bg-[#1E1E1E] rounded-3xl p-5 border border-border-custom">
+        <h2 class="text-white text-xl font-bold mb-4">{{ day.name }}</h2>
+        <div class="flex flex-col gap-3">
+          <div *ngFor="let ex of day.exercises" class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-white rounded-xl p-1 shrink-0">
+              <img *ngIf="ex.exercise?.imageUrl" [src]="ex.exercise.imageUrl" [alt]="ex.exercise?.name || 'Ejercicio'" loading="lazy" class="w-full h-full object-contain" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-white font-bold text-sm truncate m-0">{{ ex.exercise?.name }}</p>
+              <p class="text-muted text-xs m-0 mt-0.5">{{ ex.targetSets }} x {{ ex.targetReps }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-8 text-subtle text-xs pb-4">
+      nexlift.app — Supera tus límites
+    </div>
+  </div>
+</div>
+
+
+<!--
+  Revisión del día, en su propia hoja.
+
+  Estaba dentro de la lista y empujaba los ejercicios hacia abajo justo cuando
+  hay que compararlos con lo propuesto. Aquí ocupa la pantalla mientras decides
+  y desaparece del todo cuando terminas.
+-->
+<div *ngIf="hojaSugerencias" class="fixed inset-0 z-[100] flex flex-col justify-end">
+  <div @fade class="absolute inset-0 bg-canvas/80 backdrop-blur-sm" (click)="cerrarSugerencias()"></div>
+
+  <div @slideUp
+       class="relative z-10 flex max-h-[85vh] flex-col rounded-t-[32px] border-t border-border-custom bg-surface"
+       style="padding-bottom: env(safe-area-inset-bottom, 0px);"
+       role="dialog"
+       aria-label="Revisión del día">
+
+    <div class="shrink-0 px-6 pt-4">
+      <div class="mx-auto mb-5 h-1.5 w-12 rounded-full bg-border-custom"></div>
+      <div class="mb-5 flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <h2 class="m-0 text-xl font-black text-white">Revisión del día</h2>
+          <p class="m-0 mt-1 truncate text-sm text-subtle">{{ currentDay?.label }}</p>
+        </div>
+        <button type="button" (click)="cerrarSugerencias()" aria-label="Cerrar"
+                class="w-10 h-10 shrink-0 rounded-full border border-border-custom bg-transparent flex items-center justify-center text-text-primary cursor-pointer transition-colors hover:bg-canvas">
+          <svg lucideX class="w-5 h-5"></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+
+      <div *ngIf="cargandoSugerencias" class="flex items-center gap-3 rounded-2xl border border-border-custom bg-canvas/40 px-4 py-5">
+        <span class="w-5 h-5 border-2 border-border-custom border-t-accent rounded-full animate-spin"></span>
+        <span class="text-sm text-subtle">Comprobando qué le falta a este día…</span>
+      </div>
+
+      <p *ngIf="errorSugerencias" class="m-0 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-4 text-sm text-danger">
+        {{ errorSugerencias }}
+      </p>
+
+      <!--
+        Tres finales distintos, y confundirlos era el bug: descartar las
+        propuestas vaciaba la lista y la pantalla felicitaba por un día que no
+        se había tocado.
+      -->
+      <div *ngIf="!cargandoSugerencias && !errorSugerencias && sugerencias.length === 0 && descartadas === 0"
+           class="rounded-2xl border border-success/40 bg-success/10 px-4 py-5">
+        <p class="m-0 font-bold text-text-primary">Este día está bien planteado.</p>
+        <p class="m-0 mt-1 text-sm text-subtle">
+          Cubre los patrones y los músculos que le tocan. No hemos encontrado nada que cambiar.
+        </p>
+      </div>
+
+      <div *ngIf="!cargandoSugerencias && !errorSugerencias && sugerencias.length === 0 && descartadas > 0"
+           class="rounded-2xl border border-border-custom bg-canvas/40 px-4 py-5">
+        <p class="m-0 font-bold text-text-primary">{{ resumenRevision }}</p>
+        <p class="m-0 mt-1 text-sm text-subtle">
+          El día se queda como lo tenías. Si cambias de idea, puedes volver a revisarlo.
+        </p>
+        <button type="button" (click)="revisarDia(true)"
+                class="mt-4 w-full rounded-xl border border-border-custom bg-transparent py-3 font-bold text-text-primary cursor-pointer transition-colors hover:text-white">
+          Volver a revisar
+        </button>
+      </div>
+
+      <div *ngIf="!cargandoSugerencias && sugerencias.length > 0" class="flex flex-col gap-3">
+        <p class="m-0 text-2xs font-bold uppercase tracking-[0.14em] text-subtle">
+          {{ sugerencias.length }} {{ sugerencias.length === 1 ? 'cosa que revisar' : 'cosas que revisar' }}
+        </p>
+
+        <div *ngFor="let s of sugerencias" @scaleIn
+             class="rounded-2xl border border-border-custom bg-canvas/40 p-4">
+
+          <span class="inline-block rounded-full bg-accent/15 px-2.5 py-1 text-2xs font-bold uppercase tracking-wide text-accent">
+            {{ etiquetaSugerencia(s) }}
+          </span>
+
+          <p class="m-0 mt-2 text-sm text-subtle">{{ s.reason }}</p>
+
+          <div class="mt-3 flex items-center gap-3">
+            <div *ngIf="s.exercise.imageUrl" class="w-12 h-12 shrink-0 overflow-hidden rounded-lg bg-white p-1">
+              <img [src]="s.exercise.imageUrl" [alt]="s.exercise.name" loading="lazy" class="h-full w-full object-contain" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="m-0 font-bold text-text-primary truncate">{{ s.exercise.name }}</p>
+              <p class="m-0 text-2xs text-faint">
+                {{ s.targetSets }} × {{ s.targetReps }} · {{ s.restSeconds }}s de descanso
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 flex gap-2">
+            <button type="button" (click)="aceptarSugerencia(s)"
+                    class="flex-1 rounded-xl border-0 bg-accent py-2.5 font-bold text-white cursor-pointer transition-opacity hover:opacity-90">
+              {{ s.kind === 'alternativa' ? 'Sustituir' : 'Añadir' }}
+            </button>
+            <button type="button" (click)="descartarSugerencia(s)"
+                    class="rounded-xl border border-border-custom bg-transparent px-4 py-2.5 font-bold text-subtle cursor-pointer transition-colors hover:text-text-primary">
+              No, gracias
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

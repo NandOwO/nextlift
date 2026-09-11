@@ -1,0 +1,28 @@
+<!--
+  De lg en adelante la navegacion pasa a la columna izquierda y el contenido se
+  desplaza para dejarle sitio. Por debajo, la lateral no existe y manda la barra
+  inferior. El hueco que esta reserva sale de --nav-space, que vale 0 en
+  escritorio.
+-->
+<app-side-nav *ngIf="mostrarNav"></app-side-nav>
+
+<main class="min-h-screen" [class.con-nav-lateral]="mostrarNav"
+      [style.padding-bottom]="mostrarNav ? 'var(--nav-space)' : null">
+  <router-outlet></router-outlet>
+</main>
+
+<app-bottom-nav *ngIf="mostrarNav"></app-bottom-nav>
+
+<!-- Estado de conexión y cola de series. Aparece solo cuando hay algo que decir. -->
+<app-sync-indicator></app-sync-indicator>
+
+<!--
+  La guía de la app. Va aquí y no dentro de una pantalla porque señala las
+  pestañas, que son parte del armazón: si viviera en el panel, desaparecería al
+  cambiar de pestaña y no podría hablar de ninguna otra.
+-->
+<app-tour *ngIf="mostrarNav"></app-tour>
+
+<!-- Avisos y confirmaciones de la app. Ver NotificationService. -->
+<p-toast position="top-center" [breakpoints]="{ '640px': { width: '92vw', right: '4vw', left: '4vw' } }"></p-toast>
+<p-confirmdialog [style]="{ width: 'min(26rem, 92vw)' }"></p-confirmdialog>

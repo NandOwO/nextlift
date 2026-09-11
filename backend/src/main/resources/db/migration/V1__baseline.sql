@@ -1,0 +1,24 @@
+-- ===============================================================
+-- V1 - LINEA BASE
+-- ===============================================================
+-- La base de datos ya existia (Supabase) cuando se introdujo Flyway.
+-- Esta migracion no ejecuta nada a proposito: con
+-- `baseline-on-migrate: true` y `baseline-version: 1`, Flyway marca el
+-- estado actual de la base como version 1 y a partir de aqui solo
+-- aplica las migraciones V2, V3, ... que se anadan.
+--
+-- El esquema tal y como estaba en este punto se conserva como
+-- referencia en `backend/estructura.sql` (volcado de pg_dump).
+--
+-- A PARTIR DE AQUI:
+--   - Ningun cambio de esquema se hace a mano ni con ddl-auto.
+--   - Cada cambio es un fichero nuevo V<n>__descripcion.sql.
+--   - Los ficheros ya aplicados no se editan nunca (Flyway valida su hash).
+--
+-- Pendiente para la Fase 2: V2__indices_rendimiento.sql
+-- Pendiente para la Fase 3: consolidar las columnas duplicadas que dejo
+--                           ddl-auto: update (session_id/workout_session_id,
+--                           reps_done/reps, started_at/start_time, ...).
+-- ===============================================================
+
+SELECT 1;

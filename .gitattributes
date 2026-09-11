@@ -1,0 +1,16 @@
+# Finales de línea uniformes en el repositorio (LF), sea cual sea el sistema
+# desde el que se hace el commit. Sin esto, cada fichero tocado desde Windows
+# aparecía en el diff entero por el cambio CRLF/LF.
+* text=auto eol=lf
+
+# Los scripts de Windows sí necesitan CRLF para que cmd.exe los lea bien.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binarios: nunca normalizar
+*.png binary
+*.ico binary
+*.webp binary
+*.jpg binary
+*.woff2 binary
+*.jar binary

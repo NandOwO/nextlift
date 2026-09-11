@@ -1,0 +1,67 @@
+<!--
+  El padding inferior suma la barra de gestos del móvil: sin safe-area-inset la
+  navegación queda debajo del indicador de inicio en iPhone y en los Android
+  con navegación por gestos.
+-->
+<div class="fixed bottom-0 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none lg:hidden"
+     style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));">
+
+  <nav class="pointer-events-auto relative flex w-full max-w-sm items-end justify-between
+              rounded-[2rem] border border-white/5 bg-surface/90 px-2 py-3 shadow-2xl backdrop-blur-md"
+       aria-label="Navegación principal">
+
+    <!--
+      Dos pestañas, el botón de entrenar, dos pestañas.
+
+      La barra era cuatro destinos iguales y ninguno era la acción que más se
+      repite: para empezar a entrenar había que volver a Inicio y buscar el
+      botón. Ahora la acción vive en la barra, que además le da un centro a algo
+      que antes era una fila plana.
+    -->
+    <ng-container *ngFor="let item of navItems; let i = index">
+
+      <a [routerLink]="item.href"
+         [attr.data-guia]="item.guia"
+         routerLinkActive="active-link"
+         #rla="routerLinkActive"
+         [attr.aria-current]="rla.isActive ? 'page' : null"
+         class="group relative flex w-14 shrink-0 cursor-pointer flex-col items-center justify-center
+                rounded-2xl no-underline focus-visible:outline-2 focus-visible:outline-offset-4
+                focus-visible:outline-accent">
+        <span class="flex items-center justify-center rounded-2xl p-2.5 transition-all duration-300"
+              [ngClass]="rla.isActive ? 'bg-accent/20 text-accent' : 'bg-transparent text-subtle group-hover:text-muted'">
+          <span class="block transition-transform duration-300" [ngClass]="rla.isActive ? 'scale-110' : 'scale-100'">
+            <ng-container *ngComponentOutlet="item.comp; inputs: { size: 22 }"></ng-container>
+          </span>
+        </span>
+        <span class="mt-0.5 text-2xs font-bold tracking-wide transition-colors duration-300"
+              [ngClass]="rla.isActive ? 'text-accent' : 'text-subtle'">
+          {{ item.name }}
+        </span>
+      </a>
+
+      <!-- El botón va en el hueco central, después de la segunda pestaña. -->
+      <button *ngIf="i === 1"
+              type="button"
+              (click)="entrenar()"
+              [attr.aria-label]="siguiente.pendiente() ? 'Seguir el entrenamiento a medias' : 'Empezar a entrenar'"
+              class="boton-entrenar relative -mt-7 flex h-14 w-14 shrink-0 flex-col items-center justify-center
+                     rounded-full border-4 border-canvas bg-accent text-canvas shadow-accent-lg
+                     cursor-pointer transition-transform active:scale-95">
+
+        <!-- Sesión a medias: late, para que se note que hay algo abierto. -->
+        <span *ngIf="siguiente.pendiente()"
+              class="pulso absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-canvas bg-success"
+              aria-hidden="true"></span>
+
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 7v10"/><path d="M18 7v10"/>
+          <path d="M3 10h3v4H3z"/><path d="M18 10h3v4h-3z"/>
+          <path d="M6 12h12"/>
+        </svg>
+      </button>
+
+    </ng-container>
+  </nav>
+</div>

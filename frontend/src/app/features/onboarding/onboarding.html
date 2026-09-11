@@ -1,0 +1,258 @@
+<!-- Success View -->
+<div *ngIf="isSuccess" class="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 relative overflow-hidden">
+  <div class="relative z-10 flex flex-col items-center animate-fade-in" style="animation-duration: 0.8s;">
+    <div class="w-24 h-24 rounded-full bg-accent/20 flex items-center justify-center mb-6 animate-pulse">
+      <svg lucideDumbbell class="w-12 h-12 text-accent"></svg>
+    </div>
+    <h2 class="text-3xl font-bold text-white text-center mb-2">Creando tu plan...</h2>
+    <p class="text-muted text-center max-w-xs">
+      Estamos personalizando tu experiencia en NexLift según tus objetivos.
+    </p>
+  </div>
+  <!-- Background glow -->
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-accent/20 blur-[100px] rounded-full pointer-events-none"></div>
+</div>
+
+<!-- Wizard Form -->
+<div *ngIf="!isSuccess" class="w-full max-w-md mx-auto min-h-screen py-8 flex flex-col overflow-x-hidden">
+  
+  <!-- Header / Stepper -->
+  <div class="px-6 mb-8 pt-4">
+    <div class="flex justify-between items-center mb-3">
+      <div
+        *ngFor="let _ of [].constructor(totalSteps); let i = index"
+        class="h-1.5 flex-1 mx-1 rounded-full border border-white/5 transition-all duration-300"
+        [ngStyle]="{'background-color': i + 1 <= step ? 'var(--accent)' : 'var(--surface)', 'transform': i + 1 === step ? 'scaleY(1.5)' : 'scaleY(1)'}"
+      ></div>
+    </div>
+    <div class="flex justify-between items-end">
+      <p class="text-sm text-subtle font-medium uppercase tracking-wider m-0">
+        Paso {{step}} de {{totalSteps}}
+      </p>
+      <p class="text-sm font-bold text-accent m-0">NextLift</p>
+    </div>
+  </div>
+
+  <form [formGroup]="onboardingForm" (ngSubmit)="onSubmit()" class="flex-1 flex flex-col relative px-6">
+    
+    <div class="flex-1 relative">
+      
+      <!-- Step 1: Datos Básicos -->
+      <div *ngIf="step === 1" [@slideAnimation]="animationParams" class="space-y-5 absolute w-full left-0">
+        <h2 class="text-3xl font-extrabold text-white mb-2 mt-0">Tus Datos</h2>
+        <p class="text-muted mb-8 m-0">Necesitamos conocerte un poco más para adaptar la app a ti.</p>
+        
+        <!--
+          El sistema se pregunta antes que los numeros: si no, la persona
+          escribe 176 pensando en libras y la app lo guarda como 176 kilos.
+        -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-subtle uppercase tracking-wider pl-1">¿En qué unidades mides?</label>
+          <div class="flex gap-2">
+            <button type="button" (click)="cambiarSistema('metrico')"
+                    class="flex-1 rounded-xl border py-3 text-sm font-bold cursor-pointer transition-colors"
+                    [ngClass]="!unidades.esImperial()
+                      ? 'border-accent bg-accent text-canvas'
+                      : 'border-border-custom bg-surface/50 text-subtle hover:text-white'">
+              Kilos y cm
+            </button>
+            <button type="button" (click)="cambiarSistema('imperial')"
+                    class="flex-1 rounded-xl border py-3 text-sm font-bold cursor-pointer transition-colors"
+                    [ngClass]="unidades.esImperial()
+                      ? 'border-accent bg-accent text-canvas'
+                      : 'border-border-custom bg-surface/50 text-subtle hover:text-white'">
+              Libras y pulgadas
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-subtle uppercase tracking-wider pl-1">Peso ({{ unidades.unidadPeso() }})</label>
+            <input type="number" step="0.1" inputmode="decimal"
+              [attr.min]="limites.pesoMin" [attr.max]="limites.pesoMax"
+              formControlName="weight_kg"
+              [placeholder]="unidades.esImperial() ? 'Ej: 165' : 'Ej: 75.5'"
+              class="w-full px-4 py-4 bg-surface/50 border border-border-custom rounded-xl focus:outline-none focus:border-accent text-white font-medium placeholder:text-white/20 transition-colors"
+            />
+            <p *ngIf="formControls['weight_kg'].invalid && formControls['weight_kg'].touched" class="text-danger text-xs mt-1 pl-1 font-medium m-0">
+              Escribe un peso entre {{ limites.pesoMin }} y {{ limites.pesoMax }} {{ unidades.unidadPeso() }}
+            </p>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-subtle uppercase tracking-wider pl-1">Estatura ({{ unidades.unidadAltura() }})</label>
+            <input type="number" step="0.1" inputmode="decimal"
+              [attr.min]="limites.altMin" [attr.max]="limites.altMax"
+              formControlName="height_cm"
+              [placeholder]="unidades.esImperial() ? 'Ej: 69' : 'Ej: 175'"
+              class="w-full px-4 py-4 bg-surface/50 border border-border-custom rounded-xl focus:outline-none focus:border-accent text-white font-medium placeholder:text-white/20 transition-colors"
+            />
+            <p *ngIf="formControls['height_cm'].invalid && formControls['height_cm'].touched" class="text-danger text-xs mt-1 pl-1 font-medium m-0">
+              Escribe una estatura entre {{ limites.altMin }} y {{ limites.altMax }} {{ unidades.unidadAltura() }}
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 mt-4">
+          <label class="text-xs font-bold text-subtle uppercase tracking-wider pl-1">Edad</label>
+          <input type="number" inputmode="numeric" min="14" max="100"
+            formControlName="age" placeholder="Ej: 25"
+            class="w-full px-4 py-4 bg-surface/50 border border-border-custom rounded-xl focus:outline-none focus:border-accent text-white font-medium placeholder:text-white/20 transition-colors"
+          />
+          <p *ngIf="formControls['age'].invalid && formControls['age'].touched" class="text-danger text-xs mt-1 pl-1 font-medium m-0">
+            Debes tener al menos 14 años (Max: 100)
+          </p>
+        </div>
+
+        <div class="space-y-1.5 mt-4">
+          <label class="text-xs font-bold text-subtle uppercase tracking-wider pl-1">Sexo Biológico</label>
+          <select formControlName="sex" class="w-full px-4 py-4 bg-surface/50 border border-border-custom rounded-2xl focus:outline-none focus:border-accent text-white font-medium transition-colors appearance-none">
+            <option value="masculino">Masculino</option>
+            <option value="femenino">Femenino</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Step 2: Actividad Física -->
+      <div *ngIf="step === 2" [@slideAnimation]="animationParams" class="space-y-4 absolute w-full left-0">
+        <h2 class="text-3xl font-extrabold text-white mb-2 mt-0">Nivel de Actividad</h2>
+        <p class="text-muted mb-8 m-0">¿Qué tan activo eres en tu día a día fuera del gimnasio?</p>
+        
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'activity_level', value: 'sedentario', label: 'Sedentario', description: 'Trabajo de oficina, poco o nulo ejercicio' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'activity_level', value: 'ligero', label: 'Ligero', description: 'Ejercicio ligero 1-3 días por semana' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'activity_level', value: 'moderado', label: 'Moderado', description: 'Ejercicio moderado 3-5 días por semana' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'activity_level', value: 'activo', label: 'Activo', description: 'Ejercicio fuerte 6-7 días por semana' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'activity_level', value: 'muy_activo', label: 'Muy Activo', description: 'Trabajo muy físico o entrenamiento de atleta' }"></ng-container>
+      </div>
+
+      <!-- Step 3: Objetivo -->
+      <div *ngIf="step === 3" [@slideAnimation]="animationParams" class="space-y-4 absolute w-full left-0">
+        <h2 class="text-3xl font-extrabold text-white mb-2 mt-0">Tu Objetivo</h2>
+        <p class="text-muted mb-8 m-0">¿Qué meta principal quieres lograr?</p>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_goal', value: 'hipertrofia', label: 'Hipertrofia Muscular', description: 'Ganar tamaño y volumen muscular' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_goal', value: 'fuerza', label: 'Ganancia de Fuerza', description: 'Levantar cargas más pesadas' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_goal', value: 'perdida_grasa', label: 'Pérdida de Grasa', description: 'Definir y reducir porcentaje de grasa' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_goal', value: 'recomposicion', label: 'Recomposición Corporal', description: 'Ganar músculo y perder grasa (ideal novatos)' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_goal', value: 'resistencia', label: 'Resistencia Física', description: 'Mejorar aguante cardiovascular' }"></ng-container>
+      </div>
+
+      <!-- Step 4: Experiencia -->
+      <div *ngIf="step === 4" [@slideAnimation]="animationParams" class="space-y-4 absolute w-full left-0">
+        <h2 class="text-3xl font-extrabold text-white mb-2 mt-0">Tu Experiencia</h2>
+        <p class="text-muted mb-8 m-0">Sé honesto, esto nos ayuda a ajustar el volumen.</p>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_experience', value: 'principiante', label: 'Principiante', description: 'Menos de 6 meses de entrenamiento constante' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_experience', value: 'intermedio', label: 'Intermedio', description: 'De 6 meses a 2 años de experiencia' }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'training_experience', value: 'avanzado', label: 'Avanzado', description: 'Más de 2 años entrenando consistentemente' }"></ng-container>
+      </div>
+
+      <!-- Step 5: Tipo de Rutina -->
+      <div *ngIf="step === 5" [@slideAnimation]="animationParams" class="space-y-4 absolute w-full left-0">
+        <h2 class="text-3xl font-extrabold text-white mb-2 mt-0">División de Rutina</h2>
+        <p class="text-muted mb-4 m-0">¿Cómo prefieres dividir tus entrenamientos?</p>
+        
+        <div *ngIf="formControls['training_experience'].value === 'principiante' || formControls['activity_level'].value === 'sedentario'" class="bg-accent/10 border border-accent rounded-xl p-3 mb-4 flex gap-3 text-sm text-white/90">
+           <svg lucideDumbbell class="w-5 h-5 text-accent shrink-0"></svg>
+           <p class="m-0">Por tu nivel de experiencia, recomendamos empezar con Full Body o dejar que te recomendemos la mejor opción para evitar sobreentrenamiento.</p>
+        </div>
+
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'routine_type', value: 'arnold_split', label: 'Arnold Split', description: 'Pecho/Espalda, Hombro/Brazo, Pierna', disabled: (formControls['training_experience'].value === 'principiante' || formControls['activity_level'].value === 'sedentario') }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'routine_type', value: 'ppl', label: 'Push / Pull / Legs', description: 'Empuje, Jalón, Piernas', disabled: (formControls['training_experience'].value === 'principiante' || formControls['activity_level'].value === 'sedentario') }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'routine_type', value: 'upper_lower', label: 'Upper / Lower', description: 'Torso un día, Piernas otro', disabled: false }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'routine_type', value: 'full_body', label: 'Full Body', description: 'Cuerpo completo en cada sesión', disabled: false }"></ng-container>
+        <ng-container *ngTemplateOutlet="selectionCard; context: { name: 'routine_type', value: ROUTINE_TYPE_RECOMMENDATION, label: '¡Sorpréndeme!', description: 'Prefiero que me recomienden una rutina', disabled: false }"></ng-container>
+      </div>
+
+      <!-- Step 6: Días por Semana -->
+      <div *ngIf="step === 6" [@slideAnimation]="animationParams" class="space-y-6 absolute w-full left-0">
+        <h2 class="text-3xl font-extrabold text-white mb-2 mt-0">Frecuencia</h2>
+        <p class="text-muted mb-12 m-0">¿Cuántos días reales por semana puedes ir a entrenar?</p>
+        
+        <div class="flex flex-col items-center justify-center bg-surface/30 p-10 rounded-[3rem] border border-border-custom">
+          <div class="flex items-center gap-8">
+            <button type="button" class="w-16 h-16 rounded-full bg-surface border-2 border-border-custom hover:border-accent/50 flex items-center justify-center text-3xl text-white transition-colors cursor-pointer"
+                    (click)="setFieldValue('days_per_week', formControls['days_per_week'].value - 1)" [disabled]="formControls['days_per_week'].value <= 1">
+              -
+            </button>
+            <div class="w-24 text-center">
+              <span class="text-7xl font-black text-accent animate-fade-in">{{ formControls['days_per_week'].value }}</span>
+            </div>
+            <button type="button" class="w-16 h-16 rounded-full bg-surface border-2 border-border-custom hover:border-accent/50 flex items-center justify-center text-3xl text-white transition-colors cursor-pointer"
+                    (click)="setFieldValue('days_per_week', formControls['days_per_week'].value + 1)" [disabled]="formControls['days_per_week'].value >= getMaxDays()">
+              +
+            </button>
+          </div>
+          <span class="mt-8 text-subtle font-medium uppercase tracking-widest text-sm">Días / Semana</span>
+        </div>
+      </div>
+
+      <!-- Step 7: Resumen -->
+      <div *ngIf="step === 7" [@slideAnimation]="animationParams" class="space-y-6 absolute w-full left-0">
+        <h2 class="text-3xl font-extrabold text-white mb-2 mt-0">Todo Listo</h2>
+        <p class="text-muted mb-8 m-0">Verifica que tus datos sean correctos antes de crear tu plan.</p>
+        
+        <div class="bg-black/20 border border-border-custom rounded-3xl p-6 space-y-5 shadow-xl relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-accent/5 blur-3xl rounded-full"></div>
+          
+          <div class="flex justify-between items-center border-b border-border-custom/50 pb-3">
+            <span class="text-subtle text-sm font-semibold uppercase tracking-wider">Físico</span>
+            <span class="text-white font-medium text-right">{{ formControls['weight_kg'].value }} kg • {{ formControls['height_cm'].value }} cm • {{ formControls['age'].value }} a.</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-border-custom/50 pb-3">
+            <span class="text-subtle text-sm font-semibold uppercase tracking-wider">Actividad</span>
+            <span class="text-white font-medium capitalize text-right">{{ formatLabel(formControls['activity_level'].value) }}</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-border-custom/50 pb-3">
+            <span class="text-subtle text-sm font-semibold uppercase tracking-wider">Objetivo</span>
+            <span class="text-white font-medium capitalize text-right">{{ formatLabel(formControls['training_goal'].value) }}</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-border-custom/50 pb-3">
+            <span class="text-subtle text-sm font-semibold uppercase tracking-wider">Nivel</span>
+            <span class="text-white font-medium capitalize text-right">{{ formatLabel(formControls['training_experience'].value) }}</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-border-custom/50 pb-3">
+            <span class="text-subtle text-sm font-semibold uppercase tracking-wider">Rutina</span>
+            <span class="text-white font-medium capitalize text-right">{{ formatLabel(formControls['routine_type'].value) }}</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-subtle text-sm font-semibold uppercase tracking-wider">Frecuencia</span>
+            <span class="text-accent font-bold text-lg">{{ formControls['days_per_week'].value }} días</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones de Navegación Inferior -->
+    <div class="flex gap-4 pb-8 pt-8 mt-auto bg-canvas relative z-20" style="margin-top: 400px;">
+      <button *ngIf="step > 1" type="button" (click)="paginate(-1)" [disabled]="isSubmitting"
+        class="py-4 px-6 bg-surface border-2 border-border-custom text-white font-bold rounded-2xl transition-colors hover:bg-[#333333] hover:border-text-primary/30 cursor-pointer">
+        Atrás
+      </button>
+      
+      <button *ngIf="step < totalSteps" type="button" (click)="paginate(1)"
+        class="flex-1 py-4 px-6 bg-accent text-white font-bold rounded-2xl shadow-accent hover:shadow-accent-lg transition-all cursor-pointer">
+        Continuar
+      </button>
+      
+      <button *ngIf="step === totalSteps" type="submit" [disabled]="isSubmitting"
+        class="flex-1 py-4 px-6 bg-accent text-white font-bold rounded-2xl shadow-accent hover:shadow-accent-lg transition-all flex justify-center items-center gap-2 cursor-pointer">
+        Comenzar Aventura
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Plantilla reutilizable para las tarjetas de selección -->
+<ng-template #selectionCard let-name="name" let-value="value" let-label="label" let-description="description" let-disabled="disabled">
+  <button type="button" (click)="!disabled && setFieldValue(name, value)" [disabled]="disabled"
+    class="w-full text-left p-4 rounded-2xl border-2 transition-colors duration-300 block mb-3"
+    [ngClass]="disabled ? 'opacity-50 cursor-not-allowed border-border-custom bg-surface' : (isFieldSelected(name, value) 
+      ? 'border-accent bg-accent/10 shadow-accent cursor-pointer' 
+      : 'border-border-custom bg-surface hover:border-text-primary/20 cursor-pointer')">
+    <div class="flex justify-between items-center">
+      <div class="font-bold" [ngClass]="isFieldSelected(name, value) && !disabled ? 'text-accent' : 'text-text-primary'">{{ label }}</div>
+      <div *ngIf="disabled" class="text-xs font-semibold text-accent px-2 py-0.5 rounded-full border border-accent/20 bg-accent/10 uppercase tracking-wider">Bloqueado</div>
+    </div>
+    <div *ngIf="description" class="text-sm text-subtle mt-1.5 leading-relaxed">{{ description }}</div>
+  </button>
+</ng-template>

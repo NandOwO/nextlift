@@ -1,0 +1,76 @@
+<!--
+  Disparador. Va debajo del boton principal y con el mismo ancho, pero fantasma:
+  es una alternativa a entrenar tu rutina, no la accion que se espera. Antes era
+  un boton solido y competia con el principal.
+-->
+<button
+  type="button"
+  (click)="isOpen = true"
+  class="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-border-custom
+         bg-transparent py-3.5 text-sm font-semibold text-muted cursor-pointer
+         transition-colors hover:border-accent/40 hover:text-text-primary"
+>
+  <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+  Entrenamiento express
+</button>
+
+<!-- ===================== Hoja ===================== -->
+<div *ngIf="isOpen" class="fixed inset-0 z-[100] flex flex-col justify-end">
+  <div @fade class="absolute inset-0 bg-canvas/80 backdrop-blur-sm"
+       (click)="!isGenerating && (isOpen = false)"></div>
+
+  <div @slideUp
+       class="relative z-10 mx-auto w-full max-w-md rounded-t-[32px] border-t border-border-custom bg-surface px-6 pt-4"
+       style="padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));"
+       role="dialog" aria-label="Sesión express">
+
+    <div class="mx-auto mb-5 h-1.5 w-12 rounded-full bg-border-custom"></div>
+
+    <h2 class="m-0 font-display text-3xl tracking-wide text-text-primary">Sesión express</h2>
+    <p class="m-0 mt-1 text-sm text-subtle">
+      Un entrenamiento suelto, sin tocar tu rutina.
+    </p>
+
+    <!-- Zona -->
+    <p class="m-0 mb-2.5 mt-6 text-sm font-semibold text-subtle">¿Qué entrenamos?</p>
+    <div class="flex flex-wrap gap-2">
+      <button *ngFor="let zone of muscleGroups" type="button" (click)="selectedZone = zone"
+              class="rounded-full border px-3.5 py-2 text-sm font-semibold cursor-pointer transition-colors"
+              [ngClass]="selectedZone === zone
+                ? 'border-accent bg-accent text-canvas'
+                : 'border-border-custom bg-canvas text-subtle hover:text-text-primary'">
+        {{ zone }}
+      </button>
+    </div>
+
+    <!-- Tiempo -->
+    <p class="m-0 mb-2.5 mt-6 text-sm font-semibold text-subtle">¿Cuánto tiempo tienes?</p>
+    <div class="flex gap-2">
+      <button *ngFor="let dur of durations" type="button" (click)="selectedDuration = dur.value"
+              class="flex-1 rounded-xl border py-2.5 text-sm font-semibold cursor-pointer transition-colors"
+              [ngClass]="selectedDuration === dur.value
+                ? 'border-accent bg-accent text-canvas'
+                : 'border-border-custom bg-canvas text-subtle hover:text-text-primary'">
+        {{ dur.label }}
+      </button>
+    </div>
+
+    <!--
+      Qué va a salir de ahí. "30 minutos" no dice nada hasta que se traduce a
+      ejercicios, y antes esta hoja no adelantaba nada: pulsabas y ya.
+    -->
+    <p class="m-0 mt-5 rounded-xl border border-dashed border-border-custom bg-canvas/50 px-4 py-3
+              text-sm text-muted">
+      Te prepararemos unos
+      <strong class="text-text-primary">{{ ejerciciosEstimados }} ejercicios</strong>
+      de <strong class="text-text-primary">{{ selectedZone.toLowerCase() }}</strong>,
+      con series, repeticiones y descansos, para llenar {{ selectedDuration }} minutos.
+    </p>
+
+    <button type="button" (click)="handleGenerate()" [disabled]="isGenerating"
+            class="btn-primary mt-4 flex w-full items-center justify-center gap-2 py-4 text-base disabled:opacity-50">
+      <svg *ngIf="!isGenerating" lucidePlay class="h-4 w-4"></svg>
+      {{ isGenerating ? 'Preparando…' : 'Empezar ahora' }}
+    </button>
+  </div>
+</div>

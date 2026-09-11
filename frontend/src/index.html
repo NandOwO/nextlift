@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+
+  <!--
+    viewport-fit=cover deja que la página se dibuje bajo el notch y la barra de
+    gestos; a partir de ahí, env(safe-area-inset-*) reserva el hueco necesario.
+    Es requisito para empaquetar con Capacitor.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!--
+    Valores por defecto. MetaService los sobrescribe en cada navegación con los
+    de la ruta; estos son los que ven los rastreadores que no ejecutan JavaScript.
+  -->
+  <title>NexLift · Entrena con constancia</title>
+  <meta name="description" content="Crea rutinas de gimnasio a tu medida, registra cada serie y mira tu progreso real. Gratis y sin anuncios.">
+  <meta name="theme-color" content="#141414">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://nexlift.app/">
+
+  <!-- Open Graph: lo que se ve al compartir una rutina por WhatsApp o Telegram -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NexLift">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="NexLift · Entrena con constancia">
+  <meta property="og:description" content="Crea rutinas de gimnasio a tu medida, registra cada serie y mira tu progreso real. Gratis y sin anuncios.">
+  <meta property="og:url" content="https://nexlift.app/">
+  <meta property="og:image" content="https://nexlift.app/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logotipo de NexLift">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NexLift · Entrena con constancia">
+  <meta name="twitter:description" content="Crea rutinas de gimnasio a tu medida, registra cada serie y mira tu progreso real.">
+  <meta name="twitter:image" content="https://nexlift.app/img/og-image.png">
+
+  <!-- Iconos -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- iOS en modo pantalla completa -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NexLift">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+
+  <!-- Primera imagen del carrusel de bienvenida: es el LCP de la portada -->
+  <link rel="preload" as="image" href="img/hero-1.webp" fetchpriority="high">
+</head>
+<body>
+  <app-root></app-root>
+  <noscript>NexLift necesita JavaScript para funcionar. Actívalo en tu navegador para continuar.</noscript>
+</body>
+</html>

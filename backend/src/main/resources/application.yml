@@ -1,0 +1,86 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: NexLiftAPI
+
+  datasource:
+    # Sin valores por defecto: si falta una variable la app NO arranca,
+    # en lugar de caer silenciosamente a una base local vacia.
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+    hikari:
+      # La base esta en Supabase (otra region): cada conexion nueva cuesta
+      # un handshake TLS sobre internet. Mantener un minimo caliente evita
+      # pagarlo en la primera peticion de cada rafaga.
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000     # 20 s esperando una conexion libre
+      idle-timeout: 300000          # 5 min antes de cerrar una ociosa
+      max-lifetime: 1800000         # 30 min < timeout del pooler de Supabase
+      keepalive-time: 120000        # ping cada 2 min: evita cortes del NAT
+
+  jpa:
+    hibernate:
+      # El esquema lo gestiona Flyway. Hibernate solo verifica que el mapeo
+      # coincide con la base; nunca la modifica.
+      ddl-auto: validate
+    show-sql: false
+    # La conexion se devuelve al pool al salir del servicio, no al terminar
+    # la peticion. Efecto secundario buscado: cualquier acceso perezoso
+    # fuera de transaccion falla de forma ruidosa en vez de degradar en
+    # silencio. Por eso las lecturas llevan @Transactional(readOnly = true).
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        # Al resolver una coleccion perezosa, carga de golpe la de hasta 25
+        # entidades hermanas con un solo IN (...) en vez de una consulta por
+        # cada una. Es lo que colapsa el N+1 al serializar listas.
+        default_batch_fetch_size: 25
+        jdbc:
+          batch_size: 25
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+        query:
+          in_clause_parameter_padding: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # La base ya existe con datos: se marca como linea base en V1
+    # y a partir de ahi solo se aplican las migraciones nuevas.
+    baseline-on-migrate: true
+    baseline-version: 1
+    validate-on-migrate: true
+
+  jackson:
+    # Los campos nulos no viajan. En listas largas (historial, catalogo) es
+    # una parte apreciable del cuerpo de la respuesta.
+    default-property-inclusion: non_null
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: 8081
+  compression:
+    # Las respuestas de esta API son JSON repetitivo (listas de series, el
+    # catalogo de ejercicios): comprime muy bien y el movil va por datos.
+    enabled: true
+    mime-types: application/json,application/problem+json,text/plain,text/css,text/javascript
+    min-response-size: 1024
+  http2:
+    enabled: true
+
+jwt:
+  # Sin valor por defecto a proposito: un secreto de fallback en el YAML
+  # acabaria firmando tokens en produccion si la variable no se carga.
+  secret: ${JWT_SECRET}
+  expiration: 86400000

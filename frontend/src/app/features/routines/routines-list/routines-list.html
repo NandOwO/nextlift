@@ -1,0 +1,221 @@
+<div class="min-h-screen bg-canvas">
+  <!-- ===================== Cabecera ===================== -->
+  <header class="sticky top-0 z-10 border-b border-border-custom bg-canvas/90 backdrop-blur-md"
+          style="padding-top: env(safe-area-inset-top, 0px);">
+    <div class="screen-wide flex items-center justify-between gap-3 py-4">
+      <div class="flex items-center gap-2.5">
+        <img src="/img/logo.webp" alt="" aria-hidden="true" width="24" height="24" class="h-6 w-6 object-contain" />
+        <h1 class="m-0 font-display text-2xl tracking-wide text-text-primary">Rutinas</h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Pildora, no boton solido: generar es una alternativa a crear, no la
+             accion principal de la pantalla. -->
+        <button type="button" (click)="generateRoutine()" [disabled]="isGenerating"
+                class="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/35
+                       bg-accent/10 px-3.5 py-2 text-xs font-bold text-accent cursor-pointer
+                       transition-colors hover:bg-accent/20 disabled:opacity-50">
+          <svg lucideSparkles class="h-3.5 w-3.5"></svg>
+          {{ isGenerating ? 'Generando…' : 'Generar rutina' }}
+        </button>
+
+        <button type="button" (click)="createNewRoutine()" aria-label="Crear rutina"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-0
+                       bg-accent text-canvas cursor-pointer transition-opacity hover:opacity-90">
+          <svg lucidePlus class="h-5 w-5"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="screen-wide pt-6"
+       style="padding-bottom: calc(var(--nav-space, 0px) + 1.5rem);">
+
+    <!-- Carga -->
+    <div *ngIf="loading" class="flex flex-col gap-3" aria-busy="true">
+      <div *ngFor="let i of [1,2,3]" class="h-28 rounded-2xl bg-white/5 animate-pulse"></div>
+    </div>
+
+    <!-- Sin rutinas -->
+    <div *ngIf="!loading && routines.length === 0"
+         class="flex flex-col items-center justify-center gap-4 py-20 text-center">
+      <div class="flex h-16 w-16 items-center justify-center rounded-full border border-border-custom bg-surface">
+        <svg lucideDumbbell class="h-8 w-8 text-faint"></svg>
+      </div>
+      <div>
+        <p class="m-0 font-display text-2xl tracking-wide text-text-primary">Aún no tienes rutinas</p>
+        <p class="m-0 mt-1 text-sm text-subtle">Genera una a partir de tu perfil o créala tú con el botón +</p>
+      </div>
+    </div>
+
+    <ng-container *ngIf="!loading && routines.length > 0">
+
+      <!-- ===================== Activa ===================== -->
+      <ng-container *ngIf="activa">
+        <p class="m-0 mb-2.5 text-sm font-semibold text-subtle">Activa</p>
+        <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: activa, activa: true }"></ng-container>
+      </ng-container>
+
+      <!-- ===================== Guardadas ===================== -->
+      <ng-container *ngIf="guardadas.length">
+        <p class="m-0 mb-2.5 mt-7 text-sm font-semibold text-subtle">Guardadas</p>
+        <div class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4 xl:grid-cols-3">
+          <ng-container *ngFor="let r of guardadas">
+            <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: r, activa: false }"></ng-container>
+          </ng-container>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+
+  <!--
+    Una sola plantilla para las dos secciones: la activa y las guardadas son la
+    misma tarjeta con distinto marco, y tenerlas duplicadas era garantia de que
+    una de las dos se quedara atras al tocar algo.
+  -->
+  <ng-template #tarjeta let-r let-esActiva="activa">
+    <!--
+      La tarjeta es el contenedor y el enlace va dentro, no al revés: el botón
+      de «seguir esta» tiene que ser hermano del enlace y no hijo suyo. Un
+      <button> dentro de un <a> es HTML inválido y deja el foco del teclado en
+      un sitio del que no se sale bien.
+    -->
+    <div class="tarjeta relative overflow-hidden rounded-2xl border bg-surface transition-colors"
+         [ngClass]="esActiva
+           ? 'border-accent/40'
+           : 'border-border-custom hover:border-accent/50'">
+
+      <!-- Franja: marca cuál estás siguiendo sin repetirlo por escrito. -->
+      <span *ngIf="esActiva" class="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden="true"></span>
+
+    <a [routerLink]="['/rutinas', r.id, 'editar']"
+       class="block p-4 no-underline transition-transform active:scale-[0.99]">
+
+      <div class="flex items-start justify-between gap-3">
+        <h2 class="m-0 font-display text-xl leading-tight tracking-wide text-text-primary">
+          {{ r.name }}
+        </h2>
+        <svg lucideChevronRight class="mt-0.5 h-5 w-5 shrink-0 text-faint"></svg>
+      </div>
+
+      <!--
+        Generada en acero, hecha a mano en naranja. Son dos cosas distintas y
+        antes las dos salian con el mismo distintivo naranja en mayusculas, asi
+        que quince rutinas parecian la misma repetida.
+      -->
+      <span class="mt-2.5 inline-block rounded-lg px-2.5 py-1.5 text-2xs font-semibold leading-snug"
+            [ngClass]="etiqueta(r).generada
+              ? 'bg-steel-dim text-steel'
+              : 'bg-accent/15 text-accent'">
+        {{ etiqueta(r).texto }}
+      </span>
+
+      <p class="m-0 mt-3 flex items-center gap-2 text-sm text-muted">
+        <svg lucideCalendar class="h-4 w-4 text-faint"></svg>
+        {{ r.daysPerWeek }} {{ r.daysPerWeek === 1 ? 'día' : 'días' }} por semana
+      </p>
+    </a>
+
+      <!--
+        Solo en las guardadas: la activa ya lo está. Antes no había forma de
+        cambiar cuál seguías, y con dos rutinas guardadas la única manera de
+        pasar a la otra era generar una tercera.
+      -->
+      <div *ngIf="!esActiva" class="border-t border-border-custom">
+        <button type="button"
+                (click)="activar(r)"
+                [disabled]="!!activandoId"
+                class="w-full cursor-pointer rounded-none border-0 bg-transparent px-4 py-3 text-sm
+                       font-semibold text-accent transition-colors hover:bg-accent/10
+                       disabled:cursor-default disabled:opacity-50
+                       focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+          {{ activandoId === r.id ? 'Cambiando…' : 'Seguir esta rutina' }}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Generated Routine Preview Bottom Sheet -->
+  <div *ngIf="generatedRoutine" class="fixed inset-0 z-[100] flex flex-col justify-end">
+    <!-- Backdrop -->
+    <div @fade class="absolute inset-0 bg-canvas/80 backdrop-blur-sm" (click)="closePreview()"></div>
+    
+    <!-- Sheet -->
+    <div @slideUp class="bg-surface rounded-t-[32px] p-6 relative z-10 border-t border-border-custom flex flex-col max-h-[85vh]">
+      <!-- Header -->
+      <div class="flex items-start justify-between mb-2">
+        <h2 class="text-xl font-black text-white m-0 uppercase tracking-tight">{{ generatedRoutine.title }}</h2>
+        <span class="bg-[#0f4d33] text-[#2ecc71] px-3 py-1 rounded-full text-xs font-bold border border-[#2ecc71]/20">Guardada</span>
+      </div>
+
+      <!-- Subtitle -->
+      <div class="text-subtle text-xs font-bold uppercase tracking-widest mb-6 flex items-center gap-2">
+        <span>{{ generatedRoutine.description || 'PERSONALIZADA' }}</span>
+        <span>&bull;</span>
+        <span>{{ generatedRoutine.days?.length || 0 }} DÍAS</span>
+        <span>&bull;</span>
+        <span>{{ getGeneratedTotalExercises() }} EJERCICIOS</span>
+      </div>
+
+      <!-- Days List (Scrollable) -->
+      <div class="overflow-y-auto flex-1 pb-4 scrollbar-hide space-y-4 pr-1">
+        <div *ngFor="let day of generatedRoutine.days; let i = index" class="space-y-2">
+          
+          <!-- Day Header -->
+          <div class="bg-[#1a1a1a] rounded-xl p-3 border border-white/5 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-[#3d1a10] border border-[#ff5028]/30 flex items-center justify-center text-[#ff5028] font-bold text-sm">
+              {{ day.dayOrder || (i + 1) }}
+            </div>
+            <span class="text-white font-bold">{{ day.name }}</span>
+          </div>
+
+          <!-- Exercises -->
+          <div *ngFor="let ex of day.exercises" class="bg-[#1a1a1a]/50 rounded-xl p-3 border border-white/5 flex items-center gap-3 ml-2">
+            <!-- Image Placeholder -->
+            <div class="w-12 h-12 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+              <span *ngIf="!ex.exercise?.imageUrl" class="text-xs font-bold text-white/30">N/A</span>
+              <img *ngIf="ex.exercise?.imageUrl" [src]="ex.exercise?.imageUrl" [alt]="ex.exercise?.name || 'Ejercicio'" loading="lazy" class="w-full h-full object-cover" />
+            </div>
+            <!-- Details -->
+            <div class="flex-1 min-w-0">
+              <div class="text-white font-bold text-sm truncate mb-0.5">{{ ex.exercise?.name || 'Ejercicio' }}</div>
+              <div class="text-subtle text-xs">{{ ex.targetSets }}x{{ ex.targetReps }}</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      <!-- Footer Button -->
+      <div class="pt-4 mt-2 border-t border-border-custom shrink-0">
+        <button 
+          (click)="closePreview()"
+          class="w-full bg-[#2a2a2a] border border-[#ff5028] text-[#ff5028] font-bold py-4 rounded-xl hover:bg-[#ff5028]/10 transition-colors cursor-pointer"
+        >
+          Ver en mis rutinas
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--
+  Espera de la generación.
+
+  Ocupa la pantalla a propósito: la acción tarda segundos, cambia cuál es tu
+  rutina activa, y no hay nada útil que hacer mientras tanto. Dejar la lista
+  visible y viva invitaba a pulsar otra vez.
+-->
+<div *ngIf="isGenerating" @fade
+     class="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-canvas/95 backdrop-blur-sm px-8 text-center"
+     role="status" aria-live="polite">
+
+  <div class="anillo relative mb-8 h-20 w-20">
+    <span class="absolute inset-0 rounded-full border-2 border-border-custom"></span>
+    <span class="absolute inset-0 rounded-full border-2 border-transparent border-t-accent animate-spin"></span>
+    <svg lucideSparkles class="absolute inset-0 m-auto h-8 w-8 text-accent"></svg>
+  </div>
+
+  <p class="m-0 text-xl font-black text-white">Creando tu rutina</p>
+  <p class="m-0 mt-3 min-h-[2.5rem] text-sm text-subtle">{{ pasosGeneracion[pasoGeneracion] }}</p>
+</div>

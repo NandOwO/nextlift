@@ -1,0 +1,246 @@
+<div class="min-h-screen bg-canvas">
+
+  <!-- ===================== Cabecera ===================== -->
+  <header class="sticky top-0 z-10 border-b border-border-custom bg-canvas/90 backdrop-blur-md"
+          style="padding-top: env(safe-area-inset-top, 0px);">
+    <div class="screen-wide flex items-center gap-2.5 py-4">
+      <svg class="h-[18px] w-[18px] text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19V10"/><path d="M12 19V4"/><path d="M20 19v-7"/>
+      </svg>
+      <h1 class="m-0 font-display text-2xl tracking-wide text-text-primary">Progreso</h1>
+    </div>
+  </header>
+
+  <!-- Esqueleto de carga -->
+  <div *ngIf="cargando" class="screen-wide flex flex-col gap-4 py-6"
+       aria-busy="true" aria-live="polite">
+    <span class="sr-only">Cargando tu progreso</span>
+    <div class="h-11 rounded-full bg-white/5 animate-pulse"></div>
+    <div class="flex gap-3">
+      <div class="h-20 flex-1 rounded-2xl bg-white/5 animate-pulse"></div>
+      <div class="h-20 flex-1 rounded-2xl bg-white/5 animate-pulse"></div>
+    </div>
+    <div class="h-72 rounded-2xl bg-white/5 animate-pulse"></div>
+  </div>
+
+  <div *ngIf="!cargando" class="screen-wide mx-auto max-w-2xl pt-5"
+       style="padding-bottom: calc(var(--nav-space, 0px) + 1.5rem);">
+
+    <!--
+      Dos pestañas, no un scroll de seis bloques.
+
+      La pantalla respondía a dos preguntas distintas de una tirada: "¿estoy
+      yendo?" (racha, calendario, volumen) y "¿qué estoy trabajando?" (mapa
+      muscular, estancamientos, peso). Apiladas, ninguna se leía: había que
+      pasar por el calendario entero para llegar al mapa. Separadas, cada
+      pestaña tiene tres bloques y se ve completa.
+    -->
+    <div class="flex gap-1 rounded-full border border-border-custom bg-surface p-1" role="tablist">
+      <button *ngFor="let p of pestanas" type="button" role="tab"
+              [attr.aria-selected]="pestana === p.clave"
+              (click)="pestana = p.clave"
+              class="flex-1 rounded-full border-0 py-2.5 text-sm font-bold cursor-pointer transition-colors"
+              [ngClass]="pestana === p.clave
+                ? 'bg-accent text-canvas'
+                : 'bg-transparent text-subtle hover:text-text-primary'">
+        {{ p.titulo }}
+      </button>
+    </div>
+
+    <!-- ============================================================
+         ACTIVIDAD — cuándo entrenas y cuánto mueves
+         ============================================================ -->
+    <div *ngIf="pestana === 'actividad'" class="panel mt-5 flex flex-col gap-4" role="tabpanel">
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="card">
+          <p class="m-0 text-2xs text-faint">Racha actual</p>
+          <p class="m-0 mt-1 flex items-center gap-1.5 font-display text-2xl tracking-wide text-text-primary">
+            <span class="brasa h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+            {{ (summary?.currentStreak || 0) }}<span class="font-body text-base font-medium">
+              {{ (summary?.currentStreak || 0) === 1 ? ' día' : ' días' }}</span>
+          </p>
+        </div>
+        <div class="card">
+          <p class="m-0 text-2xs text-faint">Este mes</p>
+          <p class="m-0 mt-1 font-display text-2xl tracking-wide text-steel">
+            {{ summary?.daysTrainedThisMonth || 0 }}<span class="font-body text-base font-medium">
+              {{ (summary?.daysTrainedThisMonth || 0) === 1 ? ' día' : ' días' }}</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Calendario -->
+      <section class="card">
+        <div class="flex items-center justify-between">
+          <span class="font-display text-lg tracking-wide text-text-primary">
+            {{ getMonthName() }} {{ year }}
+          </span>
+          <div class="flex gap-2">
+            <button (click)="prevMonth()" aria-label="Mes anterior"
+                    class="flex h-7 w-7 items-center justify-center rounded-full border border-border-custom
+                           bg-canvas text-muted cursor-pointer transition-colors hover:text-text-primary">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                   stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button (click)="nextMonth()" aria-label="Mes siguiente"
+                    class="flex h-7 w-7 items-center justify-center rounded-full border border-border-custom
+                           bg-canvas text-muted cursor-pointer transition-colors hover:text-text-primary">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                   stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-7 gap-1 text-center text-2xs font-bold text-accent">
+          <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+
+        <div class="mt-1.5 grid grid-cols-7 gap-1">
+          <button *ngFor="let cell of calendarCells" type="button"
+                  (click)="onDateClick(cell)"
+                  [disabled]="!cell.tag"
+                  class="relative flex aspect-square flex-col items-center justify-center rounded-lg border-0
+                         text-sm transition-colors"
+                  [class.cursor-pointer]="cell.tag"
+                  [ngClass]="{
+                    'text-faint opacity-50': cell.muted,
+                    'text-muted': !cell.muted && !cell.today,
+                    'bg-accent text-canvas font-black': cell.today,
+                    'bg-surface-alto': selectedDay === cell && !cell.today
+                  }">
+            {{ cell.n }}
+            <span *ngIf="cell.tag" class="mt-0.5 h-1.5 w-1.5 rounded-full"
+                  [style.backgroundColor]="cell.today ? 'rgb(var(--canvas))' : tagInfo[cell.tag].dot"></span>
+          </button>
+        </div>
+
+        <!--
+          Detalle del día. Antes solo mostraba duración y volumen; ahora trae lo
+          que de verdad se busca en un calendario de entrenamiento: qué
+          ejercicios se hicieron y con cuánto peso.
+        -->
+        <div *ngIf="selectedDay" class="detalle-dia mt-4 rounded-xl border border-border-custom bg-canvas/50 p-4">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-text-primary">{{ selectedDay.n }} de {{ getMonthName() }}</span>
+            <span class="rounded-full bg-surface px-2 py-0.5 text-2xs font-bold"
+                  [style.color]="tagInfo[selectedDay.tag!].dot">
+              {{ tagInfo[selectedDay.tag!].label }}
+            </span>
+          </div>
+
+          <div class="mt-2 flex gap-4 text-sm text-subtle">
+            <span>{{ selectedDay.data?.durationMinutes || 0 }} min</span>
+            <span>{{ unidades.volumen(selectedDay.data?.totalVolumeKg || 0) }} de volumen</span>
+          </div>
+
+          <p *ngIf="cargandoDia" class="m-0 mt-4 text-sm text-subtle">Cargando el entrenamiento…</p>
+          <p *ngIf="errorDia && !cargandoDia" class="m-0 mt-4 text-sm text-danger">{{ errorDia }}</p>
+
+          <div *ngFor="let ses of sesionesDelDia" class="mt-4 border-t border-border-custom pt-3">
+            <p class="m-0 mb-2 text-2xs font-semibold text-subtle">{{ ses.nombre }}</p>
+
+            <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+              <li *ngFor="let ex of ses.ejercicios; let i = index"
+                  class="fila flex flex-col gap-0.5"
+                  [style.animation-delay]="(i * 40) + 'ms'">
+                <span class="text-sm font-semibold text-text-primary">{{ ex.nombre }}</span>
+                <span class="text-sm tabular-nums text-muted">{{ ex.series }}</span>
+              </li>
+            </ul>
+
+            <p *ngIf="!ses.ejercicios.length" class="m-0 text-sm text-subtle">
+              Esta sesión no tiene series registradas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <app-weekly-volume [semanas]="volumenSemanal"></app-weekly-volume>
+    </div>
+
+    <!-- ============================================================
+         CUERPO — qué trabajas y cómo vas
+         ============================================================ -->
+    <div *ngIf="pestana === 'cuerpo'" class="panel mt-5 flex flex-col gap-4" role="tabpanel">
+
+      <app-muscle-heatmap [volumen]="volumenMuscular" [dias]="28"></app-muscle-heatmap>
+
+      <!-- Estancamientos: solo aparece si hay algo que decir. -->
+      <section *ngIf="estancados.length" class="card border-accent/30">
+        <div class="flex items-start gap-3">
+          <span class="mt-0.5 shrink-0 text-accent" aria-hidden="true">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 9v4M12 17h.01"/>
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <h2 class="m-0 text-sm font-bold text-text-primary">
+              {{ estancados.length === 1 ? 'Un ejercicio estancado' : estancados.length + ' ejercicios estancados' }}
+            </h2>
+            <div *ngFor="let e of estancados.slice(0, 3)" class="mt-2.5">
+              <p class="m-0 font-bold text-text-primary">{{ e.exerciseName }}</p>
+              <p class="m-0 text-sm text-subtle">
+                {{ e.sessionsStuck }} sesiones sin superar {{ unidades.peso(e.best1rm) }} {{ unidades.unidadPeso() }} estimados
+              </p>
+              <p class="m-0 mt-1 text-sm text-muted">{{ e.suggestion }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Peso corporal: apunte rápido. La evolución completa vive en Perfil. -->
+      <section class="card">
+        <div class="flex items-baseline justify-between gap-3">
+          <span class="text-sm font-semibold text-subtle">Peso corporal</span>
+          <span class="text-sm tabular-nums"
+                [ngClass]="{
+                  'text-success': weightDelta && weightDelta < 0,
+                  'text-danger': weightDelta && weightDelta > 0,
+                  'text-faint': !weightDelta
+                }">
+            {{ weightDelta ? (weightDelta > 0 ? '+' : '') + (unidades.peso(weightDelta) ?? 0) + ' ' + unidades.unidadPeso() : '—' }}
+          </span>
+        </div>
+
+        <!-- El trazo llevaba stroke="var(--color-accent)", que no existe: la
+             línea se dibujaba sin color y no se veía nada. -->
+        <svg *ngIf="sparklinePoints" viewBox="0 0 300 50" class="mt-3 block h-10 w-full overflow-visible"
+             aria-hidden="true">
+          <polyline [attr.points]="sparklinePoints" fill="none" stroke="rgb(var(--accent))"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <p *ngIf="!sparklinePoints" class="m-0 mt-3 text-sm text-subtle">
+          Registra tu peso un par de veces y aquí verás la tendencia.
+        </p>
+
+        <div class="mt-3 flex gap-2">
+          <div class="flex flex-1 items-center gap-1 rounded-xl border border-border-custom bg-canvas px-3">
+            <!-- Se escribe en la unidad elegida; a la API va en kilos. -->
+            <input type="number" inputmode="decimal" step="0.1"
+                   [min]="unidades.esImperial() ? 66 : 30" [max]="unidades.esImperial() ? 660 : 300"
+                   [(ngModel)]="weightInput"
+                   [attr.aria-label]="'Peso en ' + unidades.unidadPeso()"
+                   [placeholder]="unidades.esImperial() ? '155' : '70.5'"
+                   class="w-full border-none bg-transparent py-3 text-text-primary focus:outline-none"/>
+            <span class="text-xs text-faint">{{ unidades.unidadPeso() }}</span>
+          </div>
+          <button (click)="logTodayWeight()" [disabled]="!weightInput"
+                  class="btn-primary shrink-0 px-5 py-3 text-sm disabled:opacity-40">
+            Guardar
+          </button>
+        </div>
+
+        <a routerLink="/perfil"
+           class="mt-3 inline-block text-sm font-semibold text-steel no-underline transition-colors hover:text-text-primary">
+          Ver toda tu evolución ›
+        </a>
+      </section>
+    </div>
+
+  </div>
+</div>

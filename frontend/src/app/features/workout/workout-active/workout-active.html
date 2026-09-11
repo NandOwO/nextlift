@@ -1,0 +1,271 @@
+<app-record-celebration
+  [disparador]="recordDisparador"
+  [pesoKg]="recordPeso"
+  [reps]="recordReps"
+  [ejercicio]="recordEjercicio">
+</app-record-celebration>
+
+<div *ngIf="loading" class="min-h-screen bg-canvas flex flex-col items-center justify-center">
+  <div class="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin mb-4"></div>
+  <p class="text-white font-bold text-lg animate-pulse">Preparando tu sesión...</p>
+</div>
+
+<div *ngIf="!loading && exercises.length > 0" class="min-h-screen bg-canvas pb-24 flex flex-col relative">
+  <!-- Header General -->
+  <div class="sticky top-0 z-40 bg-canvas/90 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-border-custom">
+    <div class="flex items-center gap-3">
+      <!--
+        En modo foco vuelve a la lista. En la lista SALE del entrenamiento sin
+        terminarlo: antes esta era la unica pantalla sin salida, y la unica
+        puerta era "Terminar", que cierra la sesion. Entrar por error costaba
+        un entrenamiento.
+      -->
+      <button
+        type="button"
+        (click)="viewMode === 'focus' ? backToList() : salirSinTerminar()"
+        [attr.aria-label]="viewMode === 'focus' ? 'Volver a la lista' : 'Salir sin terminar'"
+        class="p-2 -ml-2 hover:bg-surface rounded-full text-white cursor-pointer border-none bg-transparent">
+        <svg lucideChevronLeft class="w-6 h-6"></svg>
+      </button>
+      <div>
+        <h1 class="text-white font-black text-xl m-0">{{ routineDay.name }}</h1>
+        <div class="flex items-center gap-2 mt-1">
+          <div class="w-2 h-2 rounded-full bg-success animate-pulse"></div>
+          <span class="text-success text-xs font-bold tracking-widest uppercase">{{ formatTime(globalSeconds) }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <button 
+      (click)="finishWorkout()"
+      [disabled]="finishing"
+      class="px-4 py-2 bg-accent text-white font-bold rounded-xl hover:bg-accent/80 transition-colors border-0 cursor-pointer disabled:opacity-50 text-sm"
+    >
+      Terminar
+    </button>
+  </div>
+
+  <!-- VISTA DE LISTA (RESUMEN) -->
+  <div *ngIf="viewMode === 'list'" class="flex-1 overflow-y-auto px-4 py-6" @fade>
+    <div class="flex justify-between items-end mb-6 px-2">
+      <h2 class="text-2xl font-black text-white m-0">Ejercicios</h2>
+      <span class="text-muted font-bold text-sm">{{ getCompletedExercisesCount() }} / {{ exercises.length }} completados</span>
+    </div>
+
+    <div class="space-y-4">
+      <div *ngFor="let ex of exercises; let i = index" 
+           (click)="openFocusMode(i)"
+           class="bg-surface rounded-2xl p-4 border border-border-custom cursor-pointer hover:border-accent/50 transition-all flex items-center gap-4 group">
+        
+        <div class="w-16 h-16 bg-white rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden p-2">
+          <img *ngIf="ex.exercise.imageUrl" [src]="ex.exercise.imageUrl" [alt]="ex.exercise.name" loading="lazy" class="object-contain w-full h-full mix-blend-multiply" />
+        </div>
+
+        <div class="flex-1">
+          <h3 class="text-white font-bold text-lg leading-tight mb-1" [class.line-through]="isExerciseCompleted(ex) && isExerciseCompleted(ex) ? 'opacity-50' : ''">{{ ex.exercise.name }}</h3>
+          <p class="text-muted text-sm font-medium m-0">{{ ex.sets.length }} series</p>
+        </div>
+
+        <div class="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+             [ngClass]="isExerciseCompleted(ex) ? 'bg-success text-white' : 'bg-canvas text-text-primary group-hover:text-accent'">
+          <svg *ngIf="isExerciseCompleted(ex)" lucideCheck class="w-5 h-5"></svg>
+          <svg *ngIf="!isExerciseCompleted(ex)" lucidePlay class="w-5 h-5 ml-1"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA MODO FOCO -->
+  <div *ngIf="viewMode === 'focus'" class="flex-1 overflow-y-auto px-4 py-6" [@fade]="currentIndex">
+    <div class="bg-surface rounded-3xl p-4 sm:p-5 border border-border-custom shadow-lg relative">
+      
+      <!-- Exercise Info -->
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <!-- Tocar el nombre abre su progresion: "cuanto levante la ultima vez" es
+             justo la pregunta de mitad de sesion, y hasta ahora no se podia responder -->
+        <a [routerLink]="['/ejercicio', currentExercise.exercise.id]"
+           class="group mb-1 inline-flex items-start gap-1.5 no-underline">
+          <h2 class="m-0 text-xl font-black text-white">{{ currentExercise.exercise.name }}</h2>
+          <svg class="mt-1 h-4 w-4 shrink-0 text-subtle transition-colors group-hover:text-accent"
+               fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </a>
+          <p class="text-muted text-sm font-medium m-0">{{ currentExercise.sets.length }} series x {{ currentExercise.targetReps }} reps</p>
+        </div>
+        <button (click)="openSwapModal()" class="p-2 bg-canvas rounded-lg text-text-primary hover:text-white cursor-pointer border border-border-custom hover:border-accent shrink-0" title="Sustituir Ejercicio">
+          <svg lucideRefreshCw class="w-5 h-5"></svg>
+        </button>
+      </div>
+      
+      <div class="w-full aspect-video bg-white rounded-2xl mb-2 relative flex items-center justify-center overflow-hidden">
+        <img *ngIf="currentExercise.exercise.imageUrl" [src]="currentExercise.exercise.imageUrl" [alt]="currentExercise.exercise.name" class="object-contain w-full h-full mix-blend-multiply p-4" />
+      </div>
+      <p class="text-center text-2xs text-faint font-medium mb-6 mt-0">
+        &copy; Gym visual &mdash; https://gymvisual.com/
+      </p>
+
+      <!-- Recommendation Panel -->
+      <div *ngIf="currentExercise.recommendation" 
+           class="mb-6 p-4 rounded-xl border flex flex-col gap-1"
+           [ngClass]="{
+             'bg-accent/10 border-accent/30 text-accent': currentExercise.recommendationType === 'down',
+             'bg-success/10 border-success/30 text-success': currentExercise.recommendationType === 'up',
+             'bg-surface/10 border-border-custom text-muted': currentExercise.recommendationType === 'maintain'
+           }">
+        <span class="font-bold flex items-center gap-2 text-sm">
+          <svg *ngIf="currentExercise.recommendationType === 'down'" lucideChevronLeft class="w-4 h-4 -rotate-45"></svg>
+          <svg *ngIf="currentExercise.recommendationType === 'up'" lucideChevronRight class="w-4 h-4 -rotate-45"></svg>
+          Sugerencia de Carga
+        </span>
+        <p class="text-sm opacity-90 leading-tight m-0">{{ currentExercise.recommendation }}</p>
+      </div>
+
+      <!-- Sets Table -->
+      <div class="w-full">
+        <div class="flex text-2xs font-bold text-subtle uppercase tracking-widest mb-3 px-1 gap-1">
+          <div class="w-6 text-center shrink-0">W</div>
+          <div class="w-6 text-center shrink-0">Set</div>
+          <!-- La unidad va en la cabecera: dentro de la celda solo cabe el numero. -->
+          <div class="flex-1 text-center">Peso ({{ unidades.unidadPeso() }})</div>
+          <div class="flex-1 text-center">Reps</div>
+          <div class="w-10 text-center shrink-0"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div *ngFor="let set of currentExercise.sets; let i = index" 
+               class="flex flex-col gap-2 p-2 rounded-2xl transition-colors"
+               [ngClass]="{'bg-canvas/50': !set.completed, 'bg-success/5': set.completed && !set.pendiente, 'bg-accent/5 border border-accent/25': set.completed && set.pendiente, 'border border-accent/30 bg-accent/5': set.isWarmup && !set.completed}">
+            
+            <div class="flex items-center gap-1 sm:gap-2">
+              <button (click)="toggleWarmup(set)" [disabled]="set.completed" class="w-6 h-6 shrink-0 flex items-center justify-center rounded border border-border-custom bg-surface text-xs font-bold cursor-pointer disabled:opacity-50" [ngClass]="{'text-accent border-accent bg-accent/20': set.isWarmup}">
+                W
+              </button>
+
+              <div class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center font-bold text-xs"
+                   [ngClass]="{'bg-surface text-text-primary': !set.completed, 'bg-success/20 text-success': set.completed && !set.pendiente, 'bg-accent/20 text-accent': set.completed && set.pendiente}"
+                   [attr.title]="set.pendiente ? 'Guardada en el móvil, subirá al recuperar conexión' : null">
+                {{ set.setNumber }}
+              </div>
+              
+              <div class="flex-1 flex gap-1 sm:gap-2">
+                <div class="relative flex-1">
+                  <!--
+                    Se ensena en la unidad elegida y se guarda SIEMPRE en kilos.
+                    Antes se escribia directo sobre weightKg: quien usara libras
+                    habria guardado 176 en una columna de kilos.
+                  -->
+                  <input type="number" inputmode="decimal" min="0" max="1000" step="0.5"
+                         [ngModel]="unidades.peso(set.weightKg)"
+                         (ngModelChange)="set.weightKg = unidades.pesoAMetrico($event) ?? 0"
+                         [disabled]="set.completed"
+                         [attr.aria-label]="'Peso en ' + unidades.unidadPeso()"
+                         class="w-full bg-surface border border-border-custom rounded-xl py-2 sm:py-3 px-1 text-center text-white font-bold text-sm sm:text-base focus:outline-none focus:border-accent disabled:opacity-50">
+                </div>
+                <div class="relative flex-1">
+                  <input type="number" [(ngModel)]="set.reps" [disabled]="set.completed" class="w-full bg-surface border border-border-custom rounded-xl py-2 sm:py-3 px-1 text-center text-white font-bold text-sm sm:text-base focus:outline-none focus:border-accent disabled:opacity-50">
+                </div>
+              </div>
+
+              <button 
+                (click)="toggleSet(set, i)"
+                [disabled]="set.completed"
+                class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors border-0 cursor-pointer disabled:cursor-default"
+                [ngClass]="{'bg-surface hover:bg-accent/20 text-text-primary hover:text-accent': !set.completed, 'bg-success text-white': set.completed}"
+              >
+                <svg lucideCheck class="w-5 h-5"></svg>
+              </button>
+            </div>
+
+            <!-- RPE Selector -->
+            <div *ngIf="!set.completed" class="flex items-center gap-2 px-1 mt-1">
+              <span class="text-2xs font-bold text-subtle shrink-0">RPE:</span>
+              <div class="flex-1 flex justify-between gap-1">
+                <button *ngFor="let rpe of [6,7,8,9,10]" 
+                        (click)="set.rpe = rpe"
+                        class="flex-1 py-1 rounded text-xs font-bold transition-colors border-0 cursor-pointer"
+                        [ngClass]="{'bg-accent text-white': set.rpe === rpe, 'bg-surface text-text-primary': set.rpe !== rpe}">
+                  {{ rpe }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button 
+          (click)="addExtraSet()"
+          class="w-full mt-4 py-3 border border-dashed border-border-custom text-muted hover:text-white hover:border-accent/50 hover:bg-surface rounded-xl font-bold transition-all border-0 cursor-pointer text-sm"
+        >
+          + Serie Extra
+        </button>
+      </div>
+
+      <!-- Footer Navigation Buttons inside Card -->
+      <div class="flex gap-3 mt-6 pt-6 border-t border-border-custom">
+        <button *ngIf="currentIndex > 0" (click)="prevExercise()" class="flex-1 py-3 bg-surface border border-border-custom text-white hover:bg-canvas rounded-xl font-bold transition-colors border-0 cursor-pointer">
+          Anterior
+        </button>
+        <button (click)="nextExercise()" class="flex-1 py-3 bg-accent text-white hover:bg-accent/80 rounded-xl font-bold transition-colors border-0 cursor-pointer shadow-accent">
+          {{ currentIndex < exercises.length - 1 ? 'Siguiente Ejercicio' : 'Volver a Lista' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Rest Timer Overlay -->
+<!--
+  El descanso ocupa la pantalla, no una esquina. Entre serie y serie hay de 90 a
+  180 segundos mirando el movil sin nada que hacer: es la segunda pantalla mas
+  vista de la app y antes era un contador pequeno.
+
+  El tiempo lo lleva RestTimerService, que guarda el instante de fin en vez de
+  restar segundos, asi que sigue siendo correcto aunque se bloquee el movil.
+-->
+<div *ngIf="rest.activo()" @slideUp
+     class="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-t border-accent/30 bg-surface px-6 pt-6 shadow-sheet"
+     style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));">
+
+  <button (click)="closeRestTimer()"
+          aria-label="Saltar descanso"
+          class="absolute right-4 top-4 rounded-full border-0 bg-canvas/60 p-2 text-muted transition-colors hover:text-text-primary cursor-pointer">
+    <svg lucideX class="h-5 w-5"></svg>
+  </button>
+
+  <div class="mx-auto flex max-w-sm flex-col items-center">
+    <p class="m-0 text-2xs font-bold uppercase tracking-[0.18em] text-subtle">Descanso</p>
+
+    <!-- Anillo de progreso: el numero da el dato, el anillo da la sensacion -->
+    <div class="relative my-4 flex h-40 w-40 items-center justify-center">
+      <svg viewBox="0 0 120 120" class="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="rgb(var(--border-custom))" stroke-width="8"></circle>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="rgb(var(--accent))" stroke-width="8"
+                stroke-linecap="round"
+                [attr.stroke-dasharray]="339.3"
+                [attr.stroke-dashoffset]="339.3 * (1 - rest.progreso())"
+                style="transition: stroke-dashoffset 500ms linear"></circle>
+      </svg>
+      <span class="text-5xl font-black tabular-nums tracking-tighter text-text-primary">
+        {{ formatTime(rest.restante()) }}
+      </span>
+    </div>
+
+    <!-- Ajustar sobre la marcha: unos dias se necesita mas y otros menos -->
+    <div class="mb-4 flex items-center gap-3">
+      <button (click)="ajustarDescanso(-15)" class="btn-secondary px-4 py-2 text-sm">&minus;15 s</button>
+      <button (click)="ajustarDescanso(30)" class="btn-secondary px-4 py-2 text-sm">+30 s</button>
+    </div>
+
+    <button (click)="closeRestTimer()" class="btn-primary w-full">
+      Estoy listo
+    </button>
+
+    <p *ngIf="siguienteEjercicio()" class="m-0 mt-3 text-sm text-subtle">
+      Después: {{ siguienteEjercicio() }}
+    </p>
+  </div>
+</div>
+
+<app-exercise-selector #exerciseSelector [singleSelect]="true" (onSelect)="handleSwap($event)"></app-exercise-selector>

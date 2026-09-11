@@ -1,0 +1,88 @@
+<div *ngIf="loading" class="min-h-screen bg-canvas flex items-center justify-center">
+  <div class="w-16 h-16 border-4 border-surface border-t-accent rounded-full animate-spin"></div>
+</div>
+
+<div *ngIf="!loading && session" class="min-h-screen bg-gradient-to-b from-black to-canvas flex flex-col p-6 text-center">
+  
+  <div class="flex-1 flex flex-col items-center justify-center">
+    
+    <!-- Big Checkmark -->
+    <div @scaleIn class="relative w-32 h-32 mx-auto mb-8">
+      <div class="absolute inset-0 bg-accent/20 rounded-full animate-ping opacity-75"></div>
+      <div class="absolute inset-2 bg-accent/30 rounded-full"></div>
+      <div class="absolute inset-4 bg-accent text-white rounded-full flex items-center justify-center shadow-accent-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <h1 @slideUpFade class="text-4xl font-black text-white mb-2 tracking-tight">¡Misión Cumplida!</h1>
+    <p @slideUpFade class="text-muted font-bold mb-12">Rutina • {{ session.routineDay?.name || 'Completada' }}</p>
+
+    <!-- Stats Grid -->
+    <div @slideUpFade class="w-full max-w-sm grid grid-cols-2 gap-4 mb-4">
+      <!-- Duration -->
+      <div class="bg-surface border border-border-custom rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted mb-2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <div class="text-xl font-black text-white">{{ durationStr }}</div>
+        <div class="text-2xs font-bold text-subtle tracking-widest uppercase">Duración</div>
+      </div>
+
+      <!-- Volume -->
+      <div class="bg-surface border border-border-custom rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-pink-500 mb-2">
+          <path d="M6 5.5v13M18 5.5v13M3 8h6M15 8h6M3 16h6M15 16h6"></path>
+        </svg>
+        <div class="text-xl font-black text-white">{{ unidades.volumenNumero(totalVolume) }} <span class="text-xs">{{ unidades.unidadVolumen(totalVolume) }}</span></div>
+        <div class="text-2xs font-bold text-subtle tracking-widest uppercase">Volumen Total</div>
+      </div>
+    </div>
+
+    <!-- Total Sets -->
+    <div @slideUpFade class="w-full max-w-sm bg-surface border border-border-custom rounded-3xl p-6 flex items-center justify-between mb-8">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-accent/10 rounded-2xl flex items-center justify-center text-accent">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"></path>
+          </svg>
+        </div>
+        <div class="text-left">
+          <div class="text-white font-bold">Series Completadas</div>
+          <div class="text-xs text-subtle font-medium">Gran esfuerzo hoy</div>
+        </div>
+      </div>
+      <div class="text-3xl font-black text-white">{{ totalSets }}</div>
+    </div>
+
+    <!-- Ejercicios Summary -->
+    <div *ngIf="exercisesSummary.length > 0" @slideUpFade class="w-full max-w-sm mb-12 space-y-3 text-left">
+      <h3 class="text-white font-black text-lg mb-3 pl-2">Ejercicios Realizados</h3>
+      
+      <div *ngFor="let ex of exercisesSummary" class="bg-surface border border-border-custom rounded-2xl p-4 flex justify-between items-center">
+        <div>
+          <div class="text-white font-bold">{{ ex.name }}</div>
+          <div class="text-xs text-subtle">{{ ex.sets }} series ({{ ex.totalReps }} reps totales)</div>
+        </div>
+        <div class="text-right">
+          <div class="text-accent font-black text-lg">{{ unidades.peso(ex.bestWeight) }} <span class="text-xs font-medium">{{ unidades.unidadPeso() }}</span></div>
+          <div class="text-2xs text-faint uppercase tracking-wider">Top Peso</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div @slideUpFade class="w-full max-w-sm mx-auto pb-4">
+    <button (click)="goHome()" class="w-full py-4 bg-accent text-white font-black rounded-2xl hover:bg-accent/90 transition-colors shadow-accent mb-4 border-0 cursor-pointer text-lg">
+      Volver al inicio
+    </button>
+    <button (click)="verEnHistorial()" class="w-full py-4 bg-transparent text-muted font-bold hover:text-white transition-colors border-0 cursor-pointer">
+      Ver detalle en el historial
+    </button>
+  </div>
+</div>

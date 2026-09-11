@@ -1,0 +1,21 @@
+# NexLift
+# Ojo: cambia el dominio del sitemap por el real antes de desplegar.
+
+User-agent: *
+Allow: /
+
+# Pantallas privadas: no aportan nada a un buscador y algunas llevan datos
+# personales. No sustituyen al control de acceso, que está en el backend.
+Disallow: /dashboard
+Disallow: /perfil
+Disallow: /progreso
+Disallow: /rutinas
+Disallow: /workout/
+Disallow: /workout-summary/
+Disallow: /onboarding
+Disallow: /gracias
+
+# Las rutinas compartidas se acceden por enlace directo, no por búsqueda.
+Disallow: /share/
+
+Sitemap: https://nexlift.app/sitemap.xml

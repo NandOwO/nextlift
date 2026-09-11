@@ -1,0 +1,92 @@
+<div class="fixed inset-0 bg-canvas overflow-hidden flex flex-col">
+  <!-- Subtle Background Glow/Gradient -->
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-accent/10 blur-[100px] rounded-full pointer-events-none"></div>
+
+  <!-- Header / Back Button -->
+  <div class="pt-8 px-6 relative z-10 shrink-0">
+    <a routerLink="/" class="w-10 h-10 rounded-full border border-border-custom flex items-center justify-center text-text-primary hover:bg-surface transition-colors">
+      <svg lucideChevronLeft size="20"></svg>
+    </a>
+  </div>
+
+  <div class="flex-1 flex flex-col items-center justify-center px-6 relative z-10 w-full overflow-y-auto">
+    
+    <!-- Top Section - Logo & Greeting -->
+    <div class="flex flex-col items-center shrink-0 mt-4 animate-fade-in opacity-0" style="animation-delay: 0s;">
+      <div class="flex items-center justify-center mb-4 relative">
+         <img src="/img/logo.webp" alt="NexLift" width="250" height="250" class="object-contain drop-shadow-xl" />
+      </div>
+      
+      <h2 class="text-4xl font-black text-white text-center tracking-tight mb-2">Bienvenido de vuelta</h2>
+      <p class="text-muted text-center max-w-sm mb-4">
+        Ingresa tus credenciales para continuar tu progreso.
+      </p>
+    </div>
+
+    <!-- Form Section -->
+    <div class="w-full max-w-md mx-auto pt-8 pb-12 relative z-10">
+      <form (ngSubmit)="handleSubmit()" class="flex flex-col gap-5" novalidate>
+        <!-- Error del servidor, visible. Antes solo llegaba a la consola. -->
+        <div *ngIf="error" role="alert"
+             class="form-error">
+          <span class="mt-0.5 shrink-0 font-black text-accent" aria-hidden="true">!</span>
+          <p class="m-0">{{ error }}</p>
+        </div>
+
+        
+        <div class="flex flex-col animate-fade-in opacity-0" style="animation-delay: 0.1s;">
+          <label class="label ml-1">Correo electrónico*</label>
+          <input
+            type="email"
+            required
+            [(ngModel)]="email"
+            name="email"
+            placeholder="ejemplo@email.com"
+            class="field"
+          />
+        </div>
+
+        <div class="flex flex-col relative animate-fade-in opacity-0" style="animation-delay: 0.15s;">
+          <label class="label ml-1">Contraseña*</label>
+          <div class="relative">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              required
+              [(ngModel)]="password"
+              name="password"
+              placeholder="••••••••"
+              class="field pr-12"
+            />
+            <button 
+              type="button" 
+              (click)="showPassword = !showPassword"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-faint hover:text-text-primary transition-colors"
+            >
+              <svg lucideEyeOff *ngIf="showPassword" size="20"></svg>
+              <svg lucideEye *ngIf="!showPassword" size="20"></svg>
+            </button>
+          </div>
+        </div>
+
+        
+
+        <div class="animate-fade-in opacity-0" style="animation-delay: 0.25s;">
+          <button
+            type="submit"
+            [disabled]="loading"
+            class="btn-primary w-full mt-4 py-4"
+          >
+            {{ loading ? 'INGRESANDO...' : 'Iniciar Sesión' }}
+          </button>
+        </div>
+      </form>
+
+      
+
+      <div class="mt-8 text-center text-sm pb-6 animate-fade-in opacity-0" style="animation-delay: 0.4s;">
+        <span class="text-subtle">¿No tienes una cuenta? </span>
+        <a routerLink="/registro" class="text-text-primary font-bold hover:text-accent transition-colors">Regístrate</a>
+      </div>
+    </div>
+  </div>
+</div>
