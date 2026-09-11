@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { 
   LucideCamera, LucidePlus, LucideMaximize, LucideChevronDown, 
-  LucideActivity, LucideFlame, LucideTrash2 
+  LucideActivity, LucideTrash2 
 } from '@lucide/angular';
 
 @Component({
@@ -12,7 +12,7 @@ import {
   standalone: true,
   imports: [
     CommonModule, FormsModule, LucideCamera, LucidePlus, LucideMaximize, 
-    LucideChevronDown, LucideActivity, LucideFlame, LucideTrash2
+    LucideChevronDown, LucideActivity, LucideTrash2
   ],
   template: `
     <!-- Segunda fila de la tarjeta "Mi cuerpo": comparte borde con la de arriba. -->

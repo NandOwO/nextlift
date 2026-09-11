@@ -3,9 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { 
-  LucideUser, LucideActivity, LucideFlame, LucideSettings, 
-  LucideLogOut, LucideChevronDown, LucideChevronUp, LucideCamera,
-  LucideRuler
+  LucideUser, LucideActivity, LucideFlame, LucideLogOut, LucideRuler
 } from '@lucide/angular';
 
 import { BodyMetricsSheet } from './components/body-metrics-sheet/body-metrics-sheet';
@@ -23,8 +21,7 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, 
-    LucideUser, LucideActivity, LucideFlame, LucideSettings, 
-    LucideLogOut, LucideChevronDown, LucideChevronUp, LucideCamera, LucideRuler, BodyMetricsSheet, TDEECalculator, BodyFatCalculator, ProgressPhotosGallery
+    LucideUser, LucideActivity, LucideFlame, LucideLogOut, LucideRuler, BodyMetricsSheet, TDEECalculator, BodyFatCalculator, ProgressPhotosGallery
   ],
   templateUrl: './profile.html'
 })

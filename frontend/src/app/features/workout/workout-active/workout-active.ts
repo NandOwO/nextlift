@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
-import { LucideCheck, LucideChevronLeft, LucideChevronRight, LucideX, LucideRefreshCw, LucideList, LucidePlay } from '@lucide/angular';
+import { LucideCheck, LucideChevronLeft, LucideChevronRight, LucideX, LucideRefreshCw, LucidePlay } from '@lucide/angular';
 import { WorkoutService } from '../../../core/services/workout.service';
 import { UnitsService } from '../../../core/services/units.service';
 import { RoutineService } from '../../../core/services/routine.service';
@@ -20,7 +20,7 @@ import { PreferencesService } from '../../../core/services/preferences.service';
 @Component({
   selector: 'app-workout-active',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideCheck, LucideChevronLeft, LucideChevronRight, LucideX, LucideRefreshCw, LucideList, LucidePlay, ExerciseSelectorComponent, RecordCelebration, RouterModule],
+  imports: [CommonModule, FormsModule, LucideCheck, LucideChevronLeft, LucideChevronRight, LucideX, LucideRefreshCw, LucidePlay, ExerciseSelectorComponent, RecordCelebration, RouterModule],
   templateUrl: './workout-active.html',
   animations: [
     trigger('slideRight', [

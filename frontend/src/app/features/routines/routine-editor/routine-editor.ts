@@ -4,8 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { 
-  LucideSave, LucidePlus, LucideShare2, LucideChevronDown, 
-  LucideArrowLeft, LucideTrash2, LucideX, LucidePencil, LucideSparkles, LucideDumbbell
+  LucideSave, LucidePlus, LucideShare2, LucideArrowLeft, LucideTrash2, LucideX, LucidePencil, LucideSparkles, LucideDumbbell
 } from '@lucide/angular';
 import { ExerciseSelectorComponent } from '../components/exercise-selector/exercise-selector';
 import { ExerciseItemComponent } from '../components/exercise-item/exercise-item';
@@ -24,7 +23,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
   imports: [
     CommonModule, FormsModule, RouterModule, DragDropModule,
     ExerciseSelectorComponent, ExerciseItemComponent, ShareSheetComponent,
-    LucideSave, LucidePlus, LucideShare2, LucideChevronDown, LucideArrowLeft, LucideTrash2, LucideX, LucidePencil, LucideSparkles, LucideDumbbell
+    LucideSave, LucidePlus, LucideShare2, LucideArrowLeft, LucideTrash2, LucideX, LucidePencil, LucideSparkles, LucideDumbbell
   ],
   templateUrl: './routine-editor.html',
   styleUrls: ['./routine-editor.css'],

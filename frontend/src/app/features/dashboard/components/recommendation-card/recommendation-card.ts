@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { LucideSparkles, LucideArrowRight } from '@lucide/angular';
+import { LucideSparkles } from '@lucide/angular';
 
 export interface Recommendation {
   routineName: string;
@@ -13,7 +13,7 @@ export interface Recommendation {
 @Component({
   selector: 'app-recommendation-card',
   standalone: true,
-  imports: [CommonModule, LucideSparkles, LucideArrowRight],
+  imports: [CommonModule, LucideSparkles],
   template: `
     <div class="bg-gradient-to-br from-accent/20 to-surface border border-accent/20 rounded-3xl p-6 relative overflow-hidden">
       <!-- Decorative background element -->

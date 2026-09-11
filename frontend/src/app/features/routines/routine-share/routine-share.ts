@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
-import { LucideShare2, LucideCopy, LucideArrowLeft, LucideCheckCircle2, LucideDumbbell, LucideDownload } from '@lucide/angular';
+import { LucideShare2, LucideArrowLeft, LucideDownload } from '@lucide/angular';
 import { RoutineService } from '../../../core/services/routine.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-routine-share',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideShare2, LucideCopy, LucideArrowLeft, LucideCheckCircle2, LucideDumbbell, LucideDownload],
+  imports: [CommonModule, RouterModule, LucideShare2, LucideArrowLeft, LucideDownload],
   template: `
     <div class="min-h-screen bg-canvas pb-24">
       <div class="sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-border-custom px-4 py-4 flex items-center justify-between">
