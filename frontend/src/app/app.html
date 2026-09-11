@@ -23,6 +23,14 @@
 -->
 <app-tour *ngIf="mostrarNav"></app-tour>
 
-<!-- Avisos y confirmaciones de la app. Ver NotificationService. -->
-<p-toast position="top-center" [breakpoints]="{ '640px': { width: '92vw', right: '4vw', left: '4vw' } }"></p-toast>
+<!--
+  Avisos y confirmaciones de la app. Ver NotificationService.
+
+  En móvil solo se toca la anchura. `top-center` centra con left:50% y
+  translateX(-50%); si además se fija left/right, el translate se sigue
+  aplicando sobre la nueva posición y el aviso acaba en -164px, cortado por
+  la izquierda. Con solo la anchura, el centrado de PrimeNG lo deja a 4vw de
+  cada borde por sí mismo.
+-->
+<p-toast position="top-center" [breakpoints]="{ '640px': { width: '92vw' } }"></p-toast>
 <p-confirmdialog [style]="{ width: 'min(26rem, 92vw)' }"></p-confirmdialog>
