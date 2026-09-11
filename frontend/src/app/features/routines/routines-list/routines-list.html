@@ -144,17 +144,17 @@
     <div @slideUp class="bg-surface rounded-t-[32px] p-6 relative z-10 border-t border-border-custom flex flex-col max-h-[85vh]">
       <!-- Header -->
       <div class="flex items-start justify-between mb-2">
-        <h2 class="text-xl font-black text-white m-0 uppercase tracking-tight">{{ generatedRoutine.title }}</h2>
-        <span class="bg-[#0f4d33] text-[#2ecc71] px-3 py-1 rounded-full text-xs font-bold border border-[#2ecc71]/20">Guardada</span>
+        <h2 class="font-display text-2xl tracking-wide text-text-primary m-0">{{ generatedRoutine.title }}</h2>
+        <span class="bg-success/15 text-success px-3 py-1 rounded-full text-xs font-bold border border-success/20">Guardada</span>
       </div>
 
       <!-- Subtitle -->
-      <div class="text-subtle text-xs font-bold uppercase tracking-widest mb-6 flex items-center gap-2">
-        <span>{{ generatedRoutine.description || 'PERSONALIZADA' }}</span>
-        <span>&bull;</span>
-        <span>{{ generatedRoutine.days?.length || 0 }} DÍAS</span>
-        <span>&bull;</span>
-        <span>{{ getGeneratedTotalExercises() }} EJERCICIOS</span>
+      <div class="text-subtle text-sm mb-6 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>{{ etiqueta(generatedRoutine).texto }}</span>
+        <span aria-hidden="true">&bull;</span>
+        <span>{{ generatedRoutine.days?.length || 0 }} días</span>
+        <span aria-hidden="true">&bull;</span>
+        <span>{{ getGeneratedTotalExercises() }} ejercicios</span>
       </div>
 
       <!-- Days List (Scrollable) -->
@@ -162,23 +162,23 @@
         <div *ngFor="let day of generatedRoutine.days; let i = index" class="space-y-2">
           
           <!-- Day Header -->
-          <div class="bg-[#1a1a1a] rounded-xl p-3 border border-white/5 flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-[#3d1a10] border border-[#ff5028]/30 flex items-center justify-center text-[#ff5028] font-bold text-sm">
+          <div class="bg-surface-alto rounded-xl p-3 border border-border-custom flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-accent/15 border border-accent/30 flex items-center justify-center text-accent font-bold text-sm">
               {{ day.dayOrder || (i + 1) }}
             </div>
-            <span class="text-white font-bold">{{ day.name }}</span>
+            <span class="text-text-primary font-bold">{{ day.name }}</span>
           </div>
 
           <!-- Exercises -->
-          <div *ngFor="let ex of day.exercises" class="bg-[#1a1a1a]/50 rounded-xl p-3 border border-white/5 flex items-center gap-3 ml-2">
+          <div *ngFor="let ex of day.exercises" class="bg-surface-alto/50 rounded-xl p-3 border border-border-custom flex items-center gap-3 ml-2">
             <!-- Image Placeholder -->
-            <div class="w-12 h-12 rounded-lg bg-black/40 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
-              <span *ngIf="!ex.exercise?.imageUrl" class="text-xs font-bold text-white/30">N/A</span>
+            <div class="w-12 h-12 rounded-lg bg-canvas border border-border-custom flex items-center justify-center shrink-0 overflow-hidden">
+              <span *ngIf="!ex.exercise?.imageUrl" class="text-xs font-bold text-faint">N/A</span>
               <img *ngIf="ex.exercise?.imageUrl" [src]="ex.exercise?.imageUrl" [alt]="ex.exercise?.name || 'Ejercicio'" loading="lazy" class="w-full h-full object-cover" />
             </div>
             <!-- Details -->
             <div class="flex-1 min-w-0">
-              <div class="text-white font-bold text-sm truncate mb-0.5">{{ ex.exercise?.name || 'Ejercicio' }}</div>
+              <div class="text-text-primary font-bold text-sm truncate mb-0.5">{{ ex.exercise?.name || 'Ejercicio' }}</div>
               <div class="text-subtle text-xs">{{ ex.targetSets }}x{{ ex.targetReps }}</div>
             </div>
           </div>
@@ -190,7 +190,7 @@
       <div class="pt-4 mt-2 border-t border-border-custom shrink-0">
         <button 
           (click)="closePreview()"
-          class="w-full bg-[#2a2a2a] border border-[#ff5028] text-[#ff5028] font-bold py-4 rounded-xl hover:bg-[#ff5028]/10 transition-colors cursor-pointer"
+          class="w-full bg-surface-alto border border-accent text-accent font-bold py-4 rounded-xl hover:bg-accent/10 transition-colors cursor-pointer"
         >
           Ver en mis rutinas
         </button>

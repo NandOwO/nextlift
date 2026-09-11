@@ -11,7 +11,7 @@
         [style.backgroundImage]="'url(' + slide.image + ')'"
       ></div>
       <!-- Gradient Overlay to ensure text readability -->
-      <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/60 to-[#141414]"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/60 to-canvas"></div>
     </div>
   </div>
 
@@ -47,7 +47,7 @@
     <div class="w-full px-6 flex flex-col gap-4 max-w-md mx-auto mt-auto bg-black/50 backdrop-blur-md p-6 rounded-3xl border border-white/5">
       <a 
         routerLink="/login"
-        class="w-full bg-surface border border-border-custom text-white font-semibold py-4 rounded-full shadow-lg hover:bg-[#333333] transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+        class="w-full bg-surface border border-border-custom text-white font-semibold py-4 rounded-full shadow-lg hover:bg-surface-alto transition-all active:scale-[0.98] flex items-center justify-center gap-2"
       >
         Iniciar Sesión
       </a>

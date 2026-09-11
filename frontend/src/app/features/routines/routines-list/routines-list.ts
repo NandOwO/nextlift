@@ -104,7 +104,9 @@ export class RoutinesList implements OnInit, OnDestroy {
    * distintas y merecen colores distintos.
    */
   etiqueta(rutina: any): { texto: string; generada: boolean } {
-    const desc: string = rutina?.routineType || '';
+    // routineType es el campo ya mapeado de la lista; description, el crudo
+    // que llega al abrir la hoja de una rutina recien generada.
+    const desc: string = rutina?.routineType || rutina?.description || '';
     const m = desc.match(/nivel \(([^)]+)\).*?meta \(([^)]+)\)/i);
 
     if (m) {
