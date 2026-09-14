@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { LucideX, LucideLoader2 } from '@lucide/angular';
 import { UnitsService } from '../../../../core/services/units.service';
+import { GraficaLinea, PuntoSerie } from '../../../../shared/components/line-chart/line-chart';
 
 @Component({
   selector: 'app-body-metrics-sheet',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideX, LucideLoader2],
+  imports: [CommonModule, FormsModule, LucideX, LucideLoader2, GraficaLinea],
   template: `
     <!-- Overlay -->
     <div 
@@ -54,42 +55,11 @@ import { UnitsService } from '../../../../core/services/units.service';
             Con dos pesos registrados aparecerá aquí tu evolución.
           </p>
 
-          <!--
-            Dibujada a mano, no con Chart.js.
-
-            La libreria pesaba 204 kB y ademas entraba en el paquete inicial
-            (app.routes.ts importaba ng2-charts en su primera linea), asi que
-            toda la app cargaba 62 kB comprimidos en cada arranque por esta
-            unica grafica, que vive dentro de una hoja de Perfil. Son cuatro
-            puntos y una linea; no compensa.
-          -->
+          <!-- La misma gráfica que en Progreso: un solo componente para el mismo dato. -->
           <div *ngIf="puntos.length >= 2"
                class="w-full rounded-xl border border-border-custom bg-surface p-4">
-            <svg viewBox="0 0 300 110" class="block w-full" role="img"
-                 [attr.aria-label]="'Evolución de tu peso corporal en ' + unidades.unidadPeso()">
-              <defs>
-                <linearGradient id="areaPeso" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%"   stop-color="rgb(var(--accent))" stop-opacity="0.30"/>
-                  <stop offset="65%"  stop-color="rgb(var(--accent))" stop-opacity="0.10"/>
-                  <stop offset="100%" stop-color="rgb(var(--accent))" stop-opacity="0.04"/>
-                </linearGradient>
-              </defs>
-
-              <line *ngFor="let y of [20, 60, 100]" x1="0" [attr.y1]="y" x2="300" [attr.y2]="y"
-                    stroke="rgb(var(--border-custom) / 0.6)" stroke-width="1" stroke-dasharray="3 5"/>
-
-              <path [attr.d]="rutaArea" fill="url(#areaPeso)" stroke="none"/>
-              <path class="linea" [attr.d]="rutaLinea" fill="none" stroke="rgb(var(--accent))"
-                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-              <circle *ngIf="ultimoPunto as p" [attr.cx]="p.x" [attr.cy]="p.y" r="4.5"
-                      fill="rgb(var(--accent))" stroke="rgb(var(--surface))" stroke-width="2"/>
-            </svg>
-
-            <div class="mt-1 flex justify-between text-2xs text-faint">
-              <span>{{ fechaCorta(puntos[0].loggedDate) }}</span>
-              <span>{{ fechaCorta(puntos[puntos.length - 1].loggedDate) }}</span>
-            </div>
+            <app-grafica-linea [serie]="serie" [unidad]="unidades.unidadPeso()" [altoPx]="120"
+                               descripcion="Evolución de tu peso corporal"></app-grafica-linea>
           </div>
         </div>
 
@@ -253,11 +223,8 @@ export class BodyMetricsSheet {
   unidades = inject(UnitsService);
   variacion = '';
 
-  /** Coordenadas de la linea, en el sistema de 300x110 del SVG. */
-  coordenadas: { x: number; y: number }[] = [];
-  rutaLinea = '';
-  rutaArea = '';
-  ultimoPunto: { x: number; y: number } | null = null;
+  /** La serie ya en la unidad elegida, para la grafica compartida. */
+  serie: PuntoSerie[] = [];
 
   /**
    * Traza la curva.
@@ -266,41 +233,18 @@ export class BodyMetricsSheet {
    * cero, bajar de 78 a 76 kilos saldria como una raya plana pegada al techo:
    * el progreso de un mes se volveria invisible.
    */
+  /** La variación total del periodo y la serie que dibuja la gráfica compartida. */
   private montarGrafica() {
+    this.serie = this.puntos.map(m => ({ fecha: m.loggedDate, valor: this.unidades.peso(m.weight) ?? 0 }));
+
     if (this.puntos.length < 2) {
       this.variacion = '';
-      this.coordenadas = [];
-      this.rutaLinea = '';
-      this.rutaArea = '';
-      this.ultimoPunto = null;
       return;
     }
-
-    const valores = this.puntos.map(m => this.unidades.peso(m.weight) ?? 0);
-    const delta = valores[valores.length - 1] - valores[0];
+    const delta = this.serie[this.serie.length - 1].valor - this.serie[0].valor;
     this.variacion = `${delta > 0 ? '+' : ''}${delta.toFixed(1)} ${this.unidades.unidadPeso()}`;
-
-    const min = Math.min(...valores);
-    const max = Math.max(...valores);
-    const margen = (max - min) * 0.1 || 1;
-    const suelo = min - margen;
-    const techo = max + margen;
-
-    this.coordenadas = valores.map((v, i) => ({
-      x: Math.round((i / (valores.length - 1)) * 296) + 2,
-      y: Math.round(105 - ((v - suelo) / (techo - suelo)) * 100)
-    }));
-
-    this.rutaLinea = this.coordenadas
-      .map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
-
-    const c = this.coordenadas;
-    this.rutaArea = `M ${c[0].x} 110 `
-      + c.map(p => `L ${p.x} ${p.y}`).join(' ')
-      + ` L ${c[c.length - 1].x} 110 Z`;
-
-    this.ultimoPunto = c[c.length - 1];
   }
+
 
   fechaCorta(iso?: string): string {
     if (!iso) return '';

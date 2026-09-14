@@ -30,11 +30,10 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="card">
-      <div class="mb-1 flex items-baseline justify-between">
-        <h3 class="m-0 text-2xs font-bold uppercase tracking-[0.14em] text-subtle">
-          Reparto muscular
-        </h3>
-        <span class="text-2xs text-faint">últimos {{ dias }} días</span>
+      <!-- Misma cabecera que el resto de tarjetas de Progreso: título en Bebas, nota debajo. -->
+      <div class="mb-1">
+        <h3 class="m-0 font-display text-lg font-normal tracking-wide text-text-primary">Reparto muscular</h3>
+        <p class="m-0 text-2xs text-faint">Últimos {{ dias }} días · qué has trabajado y qué no</p>
       </div>
 
       <p *ngIf="!datos.length" class="m-0 py-8 text-center text-sm text-subtle">

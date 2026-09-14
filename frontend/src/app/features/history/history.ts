@@ -6,9 +6,11 @@ import { RouterModule } from '@angular/router';
 import { UnitsService } from '../../core/services/units.service';
 import { ProgressService, WeightLog, CalendarSummaryDto, CalendarDayDto } from './services/progress.service';
 import { AnalysisService } from '../../core/services/analysis.service';
-import { MuscleVolume, Plateau, WeeklyVolume } from '../../shared/models/analysis.model';
+import { MuscleVolume, PersonalRecord, Plateau, WeeklyVolume } from '../../shared/models/analysis.model';
 import { MuscleHeatmap } from './components/muscle-heatmap/muscle-heatmap';
 import { WeeklyVolumeChart } from './components/weekly-volume/weekly-volume';
+import { MuscleBalance } from './components/muscle-balance/muscle-balance';
+import { GraficaLinea, PuntoSerie } from '../../shared/components/line-chart/line-chart';
 
 interface CalendarCell {
   n: number;
@@ -22,7 +24,7 @@ interface CalendarCell {
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MuscleHeatmap, WeeklyVolumeChart],
+  imports: [CommonModule, FormsModule, RouterModule, MuscleHeatmap, WeeklyVolumeChart, MuscleBalance, GraficaLinea],
   templateUrl: './history.html',
   styles: [`
     /* El detalle se despliega, no aparece de golpe: deja claro que sale del
@@ -32,7 +34,7 @@ interface CalendarCell {
       from { opacity: 0; transform: translateY(-8px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-    .fila { animation: entrarFila 300ms ease-out backwards; }
+    .fila, .marca { animation: entrarFila 300ms ease-out backwards; }
     @keyframes entrarFila {
       from { opacity: 0; transform: translateX(-6px); }
       to   { opacity: 1; transform: translateX(0); }
@@ -115,8 +117,12 @@ export class History implements OnInit {
 
   weightLogs: WeightLog[] = [];
   weightInput: number | null = null;
+  /** Cambio respecto al registro de hace ~30 dias, en kilos. */
   weightDelta: number | null = null;
-  sparklinePoints = '';
+  /** Ultimos 90 dias de peso, ya en la unidad elegida, para la grafica. */
+  serieDePeso: PuntoSerie[] = [];
+  /** Mejores marcas por 1RM estimado, las cinco primeras. */
+  records: PersonalRecord[] = [];
 
   /** Se muestra el esqueleto hasta que llega el calendario. */
   cargando = true;
@@ -155,6 +161,13 @@ export class History implements OnInit {
     this.analysisService.getPlateaus().subscribe({
       next: (p) => { this.estancados = p; },
       error: () => { this.estancados = []; }
+    });
+    // Se calculaban desde el principio y no se enseñaban en ninguna pantalla.
+    this.analysisService.getRecords().subscribe({
+      next: (r) => {
+        this.records = [...r].sort((a, b) => b.estimated1rm - a.estimated1rm).slice(0, 5);
+      },
+      error: () => { this.records = []; }
     });
   }
 
@@ -342,33 +355,41 @@ export class History implements OnInit {
     }));
   }
 
+  /**
+   * El cambio se mide contra el registro de hace un mes, no contra el
+   * anterior: entre dos pesadas seguidas hay ruido de agua y de comida, y
+   * "+0.4 kg" de un dia para otro no dice nada. Un mes si.
+   */
   calculateWeightTrend() {
-    if (this.weightLogs.length > 1) {
-      const latest = this.weightLogs[this.weightLogs.length - 1].weight;
-      const prev = this.weightLogs[this.weightLogs.length - 2].weight;
-      this.weightDelta = Number((latest - prev).toFixed(1));
-    } else {
-      this.weightDelta = null;
-    }
+    const logs = [...this.weightLogs].sort((a, b) => a.loggedDate.localeCompare(b.loggedDate));
+    this.weightLogs = logs;
 
-    if (this.weightLogs.length > 0) {
-      const values = this.weightLogs.slice(-10).map(l => l.weight);
-      const min = Math.min(...values) - 1;
-      const max = Math.max(...values) + 1;
-      const range = max - min;
-      
-      const step = 300 / Math.max(1, values.length - 1);
-      
-      this.sparklinePoints = values.map((v, i) => {
-        const x = i * step;
-        const y = 40 - ((v - min) / (range || 1)) * 40; 
-        return `${x},${y}`;
-      }).join(' ');
-      
-      if (!this.weightInput) {
-          this.weightInput = values[values.length - 1];
-      }
+    const hoy = new Date();
+    const hace90 = new Date(hoy); hace90.setDate(hoy.getDate() - 90);
+    const hace30 = new Date(hoy); hace30.setDate(hoy.getDate() - 30);
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+    this.serieDePeso = logs
+      .filter(l => l.loggedDate >= iso(hace90))
+      .map(l => ({ fecha: l.loggedDate, valor: this.unidades.peso(l.weight) ?? 0 }));
+
+    const ultimo = logs[logs.length - 1];
+    // El registro mas cercano a hace 30 dias, por delante o por detras.
+    const referencia = logs.filter(l => l.loggedDate <= iso(hace30)).pop()
+                    ?? (logs.length > 1 ? logs[0] : undefined);
+    this.weightDelta = ultimo && referencia && referencia !== ultimo
+      ? Number((ultimo.weight - referencia.weight).toFixed(1))
+      : null;
+
+    if (ultimo && !this.weightInput) {
+      this.weightInput = this.unidades.peso(ultimo.weight);
     }
+  }
+
+
+  fechaCorta(iso?: string): string {
+    if (!iso) return '';
+    return new Date(iso.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   }
 
   logTodayWeight() {
