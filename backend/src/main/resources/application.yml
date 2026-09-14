@@ -91,6 +91,24 @@ server:
   http2:
     enabled: true
 
+# Solo /actuator/health, y sin detalles: Docker pregunta "estas vivo?" y con
+# UP o DOWN le basta. Los demas endpoints del actuator (env, beans, mappings)
+# cuentan demasiado y no se exponen.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+# Origenes web que pueden llamar a la API, separados por comas. En desarrollo
+# el servidor de Angular; en el NAS, el dominio publico. Los de la app movil
+# (Capacitor) se anaden siempre en SecurityConfig.
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
 jwt:
   # Sin valor por defecto a proposito: un secreto de fallback en el YAML
   # acabaria firmando tokens en produccion si la variable no se carga.

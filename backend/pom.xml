@@ -86,6 +86,11 @@
 			<optional>true</optional>
 		</dependency>
 		
+		<!-- /actuator/health: es lo que Docker consulta para saber si el backend está vivo -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
 		<!-- Límite de intentos en login y registro (ver RateLimitFilter) -->
 		<dependency>
 			<groupId>com.bucket4j</groupId>

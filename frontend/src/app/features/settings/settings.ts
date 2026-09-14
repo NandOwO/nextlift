@@ -5,6 +5,7 @@ import { PreferencesService } from '../../core/services/preferences.service';
 import { RestTimerService } from '../../core/services/rest-timer.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { TourService } from '../../core/services/tour.service';
+import { InstallService } from '../../core/services/install.service';
 
 /**
  * Ajustes del entrenamiento.
@@ -78,6 +79,22 @@ import { TourService } from '../../core/services/tour.service';
         <section class="flex flex-col gap-3">
           <h2 class="m-0 text-2xs font-bold uppercase tracking-[0.14em] text-subtle">La app</h2>
 
+          <!-- Solo si se puede instalar desde aquí y no está ya instalada. -->
+          <button *ngIf="instalar.ofrecerEnAjustes()" type="button" (click)="instalarApp()"
+                  class="card flex w-full items-center gap-4 border-0 text-left cursor-pointer transition-colors hover:bg-canvas/40">
+            <span class="min-w-0 flex-1">
+              <span class="block font-bold text-text-primary">Instalar la app en el móvil</span>
+              <span class="mt-0.5 block text-sm text-subtle">
+                {{ instalar.conPromptNativo()
+                  ? 'Con su icono, a pantalla completa y sin cobertura. Sin pasar por la tienda.'
+                  : 'En Safari: Compartir → Añadir a pantalla de inicio.' }}
+              </span>
+            </span>
+            <svg class="h-5 w-5 shrink-0 text-subtle" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+          </button>
+
           <button type="button" (click)="verGuia()"
                   class="card flex w-full items-center gap-4 border-0 text-left cursor-pointer transition-colors hover:bg-canvas/40">
             <span class="min-w-0 flex-1">
@@ -116,6 +133,12 @@ export class Settings {
   prefs = inject(PreferencesService);
   private rest = inject(RestTimerService);
   private guia = inject(TourService);
+  instalar = inject(InstallService);
+
+  async instalarApp(): Promise<void> {
+    if (!this.instalar.conPromptNativo()) return;   // en iOS el texto ya explica el camino
+    await this.instalar.instalar();
+  }
   private router = inject(Router);
   private notificaciones = inject(NotificationService);
 

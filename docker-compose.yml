@@ -1,0 +1,50 @@
+# NexLift en el NAS: dos contenedores, un solo dominio.
+#
+#   Nginx Proxy Manager (TLS, dominio DuckDNS)
+#         └── frontend :80   ─── sirve Angular y reenvía /api ──▶ backend :8081
+#
+# El backend NO publica su puerto al exterior a propósito: solo el frontend
+# llega a él por la red interna. Si 8081 estuviera abierto, cualquiera
+# podría inventarse X-Forwarded-For y saltarse el límite de intentos.
+#
+# Uso:
+#   cp backend/.env.example backend/.env   (y rellenar)
+#   docker compose up -d --build
+
+services:
+  backend:
+    build: ./backend
+    container_name: nexlift-backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      # En el compose se sobrescribe el del .env: el frontend llega por la red
+      # interna y el navegador por el dominio público. Cambia el dominio aquí.
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost:8080}
+    volumes:
+      # Las fotos de perfil. En el disco del NAS, no dentro del contenedor:
+      # sobreviven a cada docker compose up --build.
+      - uploads:/app/uploads
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+    networks: [interna]
+
+  frontend:
+    build: ./frontend
+    container_name: nexlift-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Solo este puerto sale del compose. NPM apunta aquí.
+      - "${HOST_PORT:-8080}:80"
+    networks: [interna]
+
+volumes:
+  uploads:
+
+networks:
+  interna:

@@ -1,0 +1,13 @@
+packages:
+  - .
+
+# Dependencias a las que se permite ejecutar scripts al instalar. pnpm bloquea
+# el resto por defecto (cadena de suministro): un paquete comprometido no
+# puede ejecutar nada en la instalación. Estas cuatro son las nativas que
+# Angular CLI necesita compilar; sin permiso explícito pnpm 11 se niega a
+# instalar, y en Docker no hay nadie que responda al "pnpm approve-builds".
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true

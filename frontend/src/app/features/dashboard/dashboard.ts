@@ -5,12 +5,14 @@ import { trigger, transition, style, animate, query, stagger } from '@angular/an
 import { RecommendationCardComponent, Recommendation } from './components/recommendation-card/recommendation-card';
 import { ExpressSessionComponent } from './components/express-session/express-session';
 import { ResumeSession } from './components/resume-session/resume-session';
+import { InstallBanner } from '../../shared/components/install-banner/install-banner';
 import { AuthService } from '../../core/services/auth.service';
 import { RoutineService } from '../../core/services/routine.service';
 import { ProfileService, ProfileDto } from '../../core/services/profile.service';
 import { WorkoutService } from '../../core/services/workout.service';
 import { ProgressService } from '../history/services/progress.service';
 import { UnitsService } from '../../core/services/units.service';
+import { AnalysisService } from '../../core/services/analysis.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,7 +22,8 @@ import { UnitsService } from '../../core/services/units.service';
     RouterModule,
     RecommendationCardComponent,
     ExpressSessionComponent,
-    ResumeSession
+    ResumeSession,
+    InstallBanner
   ],
   templateUrl: './dashboard.html',
   styles: [`
@@ -146,6 +149,7 @@ export class Dashboard implements OnInit {
 
   /** Kilos o libras. Solo cambia lo que se pinta. */
   unidades = inject(UnitsService);
+  private analysis = inject(AnalysisService);
 
   /** Indice de hoy en la tira de la semana: 0 = lunes, 6 = domingo. */
   indiceHoy = 0;
@@ -364,18 +368,41 @@ export class Dashboard implements OnInit {
         }
       });
       
-      // 4. Fetch Weight
+      // La semana pasada, para dar contexto al volumen de esta. El campo
+      // existia pero nunca se rellenaba, asi que siempre decia "Primera semana".
+      this.analysis.getWeeklyVolume(2).subscribe({
+        next: (semanas) => {
+          const lunes = new Date(today);
+          lunes.setDate(today.getDate() - (today.getDay() === 0 ? 6 : today.getDay() - 1));
+          const isoLunes = lunes.toISOString().slice(0, 10);
+          // La mas reciente de las anteriores al lunes; el orden del API no importa.
+          const previa = semanas.filter(w => w.weekStart < isoLunes)
+              .sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0];
+          this.volumenPrevioKg = previa?.volumeKg ?? 0;
+        },
+        error: () => { this.volumenPrevioKg = 0; }
+      });
+
+      // 4. Peso. La etiqueta dice "este mes", asi que se compara con el
+      // registro de hace ~30 dias, no con la pesada anterior: entre dos
+      // seguidas solo hay ruido de agua y de comida. Y se ordena antes: el
+      // ultimo del array no tiene por que ser el mas reciente.
       this.progressService.getWeightLogs().subscribe({
         next: (logs) => {
-          if (logs.length > 0) {
-             const latest = logs[logs.length - 1];
-             this.weightCurrent = latest.weight.toString();
-             this.hayPeso = true;
-             if (logs.length > 1) {
-                 const prev = logs[logs.length - 2];
-                 const delta = latest.weight - prev.weight;
-                 this.weightDelta = delta > 0 ? '+' + delta.toFixed(1) : delta.toFixed(1);
-             }
+          const ordenados = [...logs].sort((a, b) => a.loggedDate.localeCompare(b.loggedDate));
+          if (!ordenados.length) return;
+
+          const ultimo = ordenados[ordenados.length - 1];
+          this.weightCurrent = ultimo.weight.toString();
+          this.hayPeso = true;
+
+          const hace30 = new Date(today); hace30.setDate(today.getDate() - 30);
+          const iso = hace30.toISOString().slice(0, 10);
+          const referencia = ordenados.filter(l => l.loggedDate <= iso).pop()
+                          ?? (ordenados.length > 1 ? ordenados[0] : undefined);
+          if (referencia && referencia !== ultimo) {
+            const delta = this.unidades.peso(ultimo.weight - referencia.weight) ?? 0;
+            this.weightDelta = delta > 0 ? '+' + delta.toFixed(1) : delta.toFixed(1);
           }
         }
       });
