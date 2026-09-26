@@ -17,6 +17,12 @@ spring:
       # un handshake TLS sobre internet. Mantener un minimo caliente evita
       # pagarlo en la primera peticion de cada rafaga.
       maximum-pool-size: 10
+      # Un minuto intentandolo antes de rendirse, en vez de morir al primer
+      # intento. El plan gratuito de Supabase pausa el proyecto a los 7 dias
+      # sin uso: la primera conexion lo despierta pero falla, y unos segundos
+      # despues ya responde. Sin esto, arrancar la app despues de unas
+      # vacaciones terminaba en "tenant or user not found" y nada mas.
+      initialization-fail-timeout: 60000
       minimum-idle: 2
       connection-timeout: 20000     # 20 s esperando una conexion libre
       idle-timeout: 300000          # 5 min antes de cerrar una ociosa
@@ -50,6 +56,11 @@ spring:
           in_clause_parameter_padding: true
 
   flyway:
+    # Mismo motivo que initialization-fail-timeout: Flyway es lo primero que
+    # pide conexion al arrancar, asi que es lo primero que se estrella con la
+    # base dormida. Diez intentos cada cinco segundos.
+    connect-retries: 10
+    connect-retries-interval: 5
     enabled: true
     locations: classpath:db/migration
     # La base ya existe con datos: se marca como linea base en V1
@@ -103,9 +114,10 @@ management:
     health:
       show-details: never
 
-# Origenes web que pueden llamar a la API, separados por comas. En desarrollo
-# el servidor de Angular; en el NAS, el dominio publico. Los de la app movil
-# (Capacitor) se anaden siempre en SecurityConfig.
+# Origenes que pueden llamar a la API, separados por comas. En desarrollo, el
+# servidor de Angular (otro puerto); en el NAS, el dominio publico. La app
+# instalada es una PWA y corre en ese mismo dominio, asi que no necesita nada
+# aparte.
 cors:
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
 

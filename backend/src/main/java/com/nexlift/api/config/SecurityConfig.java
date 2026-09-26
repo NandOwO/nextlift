@@ -29,10 +29,10 @@ public class SecurityConfig {
     /**
      * Orígenes permitidos, separados por comas. Viene de CORS_ALLOWED_ORIGINS.
      * <p>
-     * Los dos de la app empaquetada van siempre, no dependen del despliegue:
-     * Capacitor sirve el frontend desde {@code http://localhost} en Android y
-     * {@code capacitor://localhost} en iOS. Sin ellos, el APK no podría hablar
-     * con la API aunque el resto estuviera perfecto.
+     * En el NAS la web y la API comparten dominio, así que esto solo hace
+     * falta para el servidor de desarrollo de Angular, que vive en otro
+     * puerto. La app instalada es una PWA: se ejecuta desde el mismo origen
+     * que la web y no necesita ninguna entrada aquí.
      */
     @Value("${cors.allowed-origins}")
     private List<String> allowedOrigins;
@@ -58,10 +58,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        List<String> origenes = new java.util.ArrayList<>(allowedOrigins);
-        origenes.add("http://localhost");
-        origenes.add("capacitor://localhost");
-        configuration.setAllowedOrigins(origenes);
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);

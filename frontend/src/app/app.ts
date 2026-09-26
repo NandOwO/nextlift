@@ -8,6 +8,7 @@ import { BottomNav } from './shared/components/bottom-nav/bottom-nav';
 import { SideNav } from './shared/components/side-nav/side-nav';
 import { SyncIndicator } from './shared/components/sync-indicator/sync-indicator';
 import { AppTour } from './shared/components/app-tour/app-tour';
+import { UpdateBanner } from './shared/components/update-banner/update-banner';
 import { MetadatosRuta, MetaService } from './core/services/meta.service';
 import { OfflineSyncService } from './core/services/offline-sync.service';
 import { NotificationService } from './core/services/notification.service';
@@ -15,7 +16,7 @@ import { NextWorkoutService } from './core/services/next-workout.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, BottomNav, SideNav, SyncIndicator, AppTour, CommonModule, ToastModule, ConfirmDialogModule],
+  imports: [RouterOutlet, BottomNav, SideNav, SyncIndicator, AppTour, UpdateBanner, CommonModule, ToastModule, ConfirmDialogModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

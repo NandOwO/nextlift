@@ -17,6 +17,14 @@
 <app-sync-indicator></app-sync-indicator>
 
 <!--
+  "Hay una versión nueva". Solo cuando el service worker ya la ha descargado, y
+  solo dentro de la app: en login y registro no hay barra inferior, así que la
+  barra se pegaba al fondo y tapaba el botón de entrar. Quien está fuera no
+  pierde nada: al entrar aterriza en el panel y ahí sí se le ofrece.
+-->
+<app-update-banner *ngIf="mostrarNav"></app-update-banner>
+
+<!--
   La guía de la app. Va aquí y no dentro de una pantalla porque señala las
   pestañas, que son parte del armazón: si viviera en el panel, desaparecería al
   cambiar de pestaña y no podría hablar de ninguna otra.

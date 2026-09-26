@@ -73,6 +73,24 @@ Las migraciones de la base (Flyway) se aplican solas al arrancar el backend.
 | backend | `eclipse-temurin:21-jre-alpine` | ~250 MB | Usuario sin privilegios, `MaxRAMPercentage=75`, healthcheck en `/actuator/health` |
 | frontend | `nginx:1.27-alpine` | ~50 MB | Build de producción con service worker, fallback SPA, cabeceras CSP, cache de un año para ficheros con hash |
 
+## La app instalable (PWA)
+
+No hay APK ni tienda: la web **es** la app. Con HTTPS y el service worker,
+Android y iOS ofrecen instalarla, y una vez instalada abre a pantalla completa,
+con su icono, y funciona sin cobertura.
+
+- En **Inicio** aparece una invitación a instalarla a partir de la tercera
+  visita desde un móvil, y se puede descartar.
+- En **Ajustes** hay una entrada fija, para quien la busque.
+- Cuando despliegas una versión nueva, a quien la tenga abierta le sale una
+  barra **«Hay una versión nueva»** con un botón. No se recarga sola: hacerlo
+  en mitad de una serie perdería lo que esté escrito. Durante un entrenamiento
+  ni siquiera se ofrece.
+
+**HTTPS no es opcional.** Sin certificado no hay service worker, y sin service
+worker no hay instalación ni funcionamiento sin red. Con NPM y Let's Encrypt
+es un clic.
+
 ## Si algo falla
 
 - **Login responde 403 desde el navegador**: `PUBLIC_URL` no coincide con el
@@ -84,6 +102,11 @@ Las migraciones de la base (Flyway) se aplican solas al arrancar el backend.
 - **Las fotos salen con una URL interna** (`http://backend:8081/...`): falta
   la cabecera `X-Forwarded-Host` en NPM. En *Advanced* del Proxy Host:
   `proxy_set_header X-Forwarded-Host $host;`
-- **Cambios que no se ven tras actualizar**: el service worker sirve la
-  versión anterior hasta la siguiente carga. Cerrar y abrir la app basta;
-  si no, en el navegador *Application → Service Workers → Unregister*.
+- **Cambios que no se ven tras actualizar**: es lo esperado. El service worker
+  sigue sirviendo la versión anterior hasta que alguien pulsa «Actualizar» en
+  la barra que aparece, o hasta la siguiente carga completa. Para forzarlo en
+  el navegador: *Application → Service Workers → Unregister*.
+- **El backend no arranca y el log dice `tenant or user not found`**: el
+  proyecto de Supabase estaba pausado (el plan gratuito pausa a los 7 días sin
+  uso). La app reintenta durante un minuto y normalmente se despierta sola; si
+  no, entra al panel de Supabase para reactivarlo.
