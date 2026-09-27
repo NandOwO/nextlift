@@ -44,7 +44,9 @@ export class App {
   private siguiente = inject(NextWorkoutService);
 
   constructor() {
-    this.siguiente.cargar();
+    // La carga ya no se pide aquí: NextWorkoutService se suscribe a la sesión
+    // y se refresca solo al entrar y al salir. Hacerlo en este constructor
+    // significaba pedirlo una vez, en el login, cuando todavía no hay sesión.
 
     // Aviso al terminar de subir la cola. Se anuncia una vez y se va: el
     // indicador permanente ya desaparece solo cuando no queda nada.

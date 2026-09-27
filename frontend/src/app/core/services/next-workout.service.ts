@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { AuthService } from './auth.service';
 import { RoutineService } from './routine.service';
 import { WorkoutService } from './workout.service';
 
@@ -24,6 +25,33 @@ export class NextWorkoutService {
   private routineService = inject(RoutineService);
   private workoutService = inject(WorkoutService);
   private router = inject(Router);
+  private auth = inject(AuthService);
+
+  /**
+   * Se recarga cada vez que cambia quién está dentro.
+   *
+   * Antes solo se cargaba una vez, en el arranque de la aplicación: es decir,
+   * en la pantalla de login, cuando la API aún responde 403 a todo. Al entrar,
+   * nadie volvía a preguntar, así que el botón de entrenar se quedaba sin día
+   * y caía en su último recurso —llevar a Rutinas—, justo al lado de la
+   * pestaña que ya hace eso. Parecía un botón inútil, y en realidad era un
+   * botón sin datos. Con F5 funcionaba, que es lo que despistaba.
+   *
+   * También hace falta al revés: al cerrar sesión hay que olvidar el día, o la
+   * siguiente persona que entre en el mismo navegador vería el de la anterior.
+   */
+  constructor() {
+    this.auth.currentUser.subscribe(usuario => {
+      if (usuario) {
+        this.cargar();
+      } else {
+        this.rutina.set(null);
+        this.dia.set(null);
+        this.pendiente.set(null);
+        this.cargado.set(false);
+      }
+    });
+  }
 
   readonly rutina = signal<any | null>(null);
   readonly dia = signal<any | null>(null);
