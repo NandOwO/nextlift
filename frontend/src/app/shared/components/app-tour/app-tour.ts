@@ -39,8 +39,8 @@ import { NotificationService } from '../../../core/services/notification.service
       <div class="tarjeta absolute left-1/2 w-[min(22rem,92vw)] -translate-x-1/2 rounded-3xl
                   border border-border-custom bg-surface p-6 shadow-2xl"
            [class.centrada]="posicion === 'centro'"
-           [style.top]="posicion === 'arriba' ? '12vh' : null"
-           [style.bottom]="posicion === 'abajo' ? 'calc(11rem + env(safe-area-inset-bottom, 0px))' : null">
+           [style.top.px]="posicion === 'abajo' ? tarjetaTop : null"
+           [style.bottom.px]="posicion === 'arriba' ? tarjetaBottom : null">
 
         <div class="mb-4 flex gap-1.5" aria-hidden="true">
           <span *ngFor="let p of guia.pasos; let i = index"
@@ -112,6 +112,13 @@ import { NotificationService } from '../../../core/services/notification.service
 })
 export class AppTour implements AfterViewInit, OnDestroy {
 
+  /**
+   * Cuánto se espera a que aparezca el elemento de un paso. Dos segundos dan
+   * de sobra para navegar y pintar; más sería quedarse mirando una pantalla
+   * en blanco.
+   */
+  private static readonly ESPERA_MAXIMA = 2000;
+
   guia = inject(TourService);
   private notificaciones = inject(NotificationService);
   private cd = inject(ChangeDetectorRef);
@@ -124,27 +131,33 @@ export class AppTour implements AfterViewInit, OnDestroy {
    */
   posicion: 'arriba' | 'abajo' | 'centro' = 'centro';
 
+  /** Separación de la tarjeta al borde correspondiente, ya calculada. */
+  tarjetaTop = 0;
+  tarjetaBottom = 0;
+
+  /** Corta la búsqueda en curso al cambiar de paso. */
+  private cancelarBusqueda?: () => void;
+
   constructor() {
     effect(() => {
       this.guia.paso();
       this.guia.activo();
-      // El paso puede cambiar antes de que exista el elemento (cambio de
-      // pestaña, animación de entrada), así que se mide en el siguiente marco.
-      requestAnimationFrame(() => this.medir());
+      this.buscarYMedir();
     });
   }
 
   ngAfterViewInit() {
-    this.medir();
+    this.buscarYMedir();
   }
 
   ngOnDestroy() {
-    // Nada que soltar: los listeners son @HostListener y se van con el componente.
+    this.cancelarBusqueda?.();
   }
 
   @HostListener('window:resize')
   @HostListener('window:orientationchange')
-  alRedimensionar() {
+  @HostListener('window:scroll')
+  alMoverse() {
     this.medir();
   }
 
@@ -155,27 +168,95 @@ export class AppTour implements AfterViewInit, OnDestroy {
    * la lateral en escritorio— así que se queda con el que de verdad ocupa
    * espacio; el otro está oculto y mide cero.
    */
-  private medir() {
-    const ancla = this.guia.pasoActual?.ancla;
+  /**
+   * Espera a que exista el elemento del paso y lo enfoca.
+   *
+   * Hace falta esperar porque ahora la guía cambia de pantalla: entre que se
+   * pide la navegación y el componente de destino está en el DOM pasan varios
+   * fotogramas, y alguna pantalla además pide datos al servidor antes de
+   * pintar la tarjeta que se quiere señalar. Medir en el siguiente marco, como
+   * se hacía, solo funcionaba cuando el elemento ya estaba ahí: la barra de
+   * navegación, que es lo único que la guía sabía señalar.
+   */
+  private buscarYMedir() {
+    this.cancelarBusqueda?.();
 
-    if (!ancla) {
-      // Paso sin ancla: la capa cubre la pantalla entera y la tarjeta se centra.
-      this.hueco = { top: -20, left: -20, width: 0, height: 0 };
-      this.posicion = 'centro';
-      this.cd.markForCheck();
+    const paso = this.guia.pasoActual;
+    if (!this.guia.activo() || !paso) return;
+
+    if (!paso.ancla) {
+      this.centrar();
       return;
     }
 
+    let cancelado = false;
+    this.cancelarBusqueda = () => { cancelado = true; };
+
+    const limite = performance.now() + AppTour.ESPERA_MAXIMA;
+
+    const intentar = () => {
+      if (cancelado) return;
+
+      const el = this.anclaVisible(paso.ancla!);
+      if (el) {
+        this.traerALaVista(el);
+        // Tras desplazar, las coordenadas cambian: se mide en el marco siguiente.
+        requestAnimationFrame(() => { if (!cancelado) this.medir(); });
+        return;
+      }
+
+      if (performance.now() < limite) {
+        requestAnimationFrame(intentar);
+        return;
+      }
+
+      // No ha aparecido. Lo que depende de los datos se salta; el resto se
+      // explica en el centro, que al menos cuenta para qué sirve.
+      if (paso.omitirSiFalta) this.guia.siguiente();
+      else this.centrar();
+    };
+
+    requestAnimationFrame(intentar);
+  }
+
+  /**
+   * El elemento del paso, si está visible.
+   *
+   * Puede haber dos con la misma marca —la barra inferior en móvil y la
+   * lateral en escritorio— así que se queda con el que de verdad ocupa
+   * espacio; el otro está oculto y mide cero.
+   */
+  private anclaVisible(ancla: string): HTMLElement | null {
     const candidatos = Array.from(
       document.querySelectorAll<HTMLElement>(`[data-guia="${ancla}"]`));
-    const visible = candidatos.find(e => e.getBoundingClientRect().width > 0);
+    return candidatos.find(e => e.getBoundingClientRect().width > 0) ?? null;
+  }
 
+  /** Si el elemento queda fuera de la pantalla, se desplaza hasta él. */
+  private traerALaVista(el: HTMLElement) {
+    const r = el.getBoundingClientRect();
+    const fuera = r.top < 80 || r.bottom > window.innerHeight - 80;
+    // Sin animación: enfocar justo después de un desplazamiento suave mediría
+    // una posición que todavía se está moviendo.
+    if (fuera) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+  }
+
+  private centrar() {
+    this.hueco = { top: -20, left: -20, width: 0, height: 0 };
+    this.posicion = 'centro';
+    this.cd.markForCheck();
+  }
+
+  private medir() {
+    const ancla = this.guia.pasoActual?.ancla;
+    if (!ancla) {
+      this.centrar();
+      return;
+    }
+
+    const visible = this.anclaVisible(ancla);
     if (!visible) {
-      // La pestaña puede no estar montada (escritorio estrecho, barra oculta).
-      // Mejor un paso sin foco que un agujero en un sitio equivocado.
-      this.hueco = { top: -20, left: -20, width: 0, height: 0 };
-      this.posicion = 'centro';
-      this.cd.markForCheck();
+      this.centrar();
       return;
     }
 
@@ -188,9 +269,34 @@ export class AppTour implements AfterViewInit, OnDestroy {
       height: r.height + margen * 2
     };
 
-    // Si el elemento está en la mitad baja (la barra inferior), la tarjeta sube.
-    this.posicion = r.top > window.innerHeight / 2 ? 'arriba' : 'abajo';
+    this.colocarTarjeta(r);
     this.cd.markForCheck();
+  }
+
+  /**
+   * Coloca la tarjeta al lado del elemento, no encima.
+   *
+   * Antes iba a `12vh` o a `11rem` del fondo, dos posiciones fijas que no
+   * sabían nada del elemento resaltado. Con algo alto en mitad de la pantalla
+   * —la tarjeta del plan de hoy mide 315 px— las dos caían justo encima de lo
+   * que se estaba señalando. Ahora se mide el hueco real a cada lado y se
+   * elige el que da más sitio.
+   */
+  private colocarTarjeta(r: DOMRect) {
+    const separacion = 16;
+    // La barra inferior no es sitio libre aunque lo parezca.
+    const reservaAbajo = 110;
+
+    const huecoArriba = r.top - separacion;
+    const huecoAbajo = window.innerHeight - reservaAbajo - (r.bottom + separacion);
+
+    if (huecoAbajo >= huecoArriba) {
+      this.posicion = 'abajo';
+      this.tarjetaTop = Math.round(r.bottom + separacion);
+    } else {
+      this.posicion = 'arriba';
+      this.tarjetaBottom = Math.round(window.innerHeight - r.top + separacion);
+    }
   }
 
   saltar() {

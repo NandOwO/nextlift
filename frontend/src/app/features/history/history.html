@@ -36,7 +36,8 @@
       pasar por el calendario entero para llegar al mapa. Separadas, cada
       pestaña tiene tres bloques y se ve completa.
     -->
-    <div class="flex gap-1 rounded-full border border-border-custom bg-surface p-1" role="tablist">
+    <div data-guia="progreso-pestanas"
+         class="flex gap-1 rounded-full border border-border-custom bg-surface p-1" role="tablist">
       <button *ngFor="let p of pestanas" type="button" role="tab"
               [attr.aria-selected]="pestana === p.clave"
               (click)="pestana = p.clave"

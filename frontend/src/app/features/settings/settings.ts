@@ -100,7 +100,7 @@ import { InstallService } from '../../core/services/install.service';
             <span class="min-w-0 flex-1">
               <span class="block font-bold text-text-primary">Ver la guía de la app</span>
               <span class="mt-0.5 block text-sm text-subtle">
-                El recorrido por las pestañas que aparece al empezar. Puedes repetirlo cuando quieras.
+                El recorrido por la app que aparece al empezar: te lleva pantalla por pantalla. Puedes repetirlo cuando quieras.
               </span>
             </span>
             <svg class="h-5 w-5 shrink-0 text-subtle" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">

@@ -44,6 +44,7 @@
       <button *ngIf="i === 1"
               type="button"
               (click)="entrenar()"
+              data-guia="nav-entrenar"
               [attr.aria-label]="siguiente.pendiente() ? 'Seguir el entrenamiento a medias' : 'Empezar a entrenar'"
               class="boton-entrenar relative -mt-7 flex h-14 w-14 shrink-0 flex-col items-center justify-center
                      rounded-full border-4 border-canvas bg-accent text-canvas shadow-accent-lg

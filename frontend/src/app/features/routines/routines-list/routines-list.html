@@ -11,7 +11,7 @@
       <div class="flex items-center gap-2">
         <!-- Pildora, no boton solido: generar es una alternativa a crear, no la
              accion principal de la pantalla. -->
-        <button type="button" (click)="generateRoutine()" [disabled]="isGenerating"
+        <button type="button" (click)="generateRoutine()" [disabled]="isGenerating" data-guia="rutinas-generar"
                 class="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/35
                        bg-accent/10 px-3.5 py-2 text-xs font-bold text-accent cursor-pointer
                        transition-colors hover:bg-accent/20 disabled:opacity-50">

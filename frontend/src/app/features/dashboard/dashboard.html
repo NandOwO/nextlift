@@ -97,6 +97,7 @@
       repetida.
     -->
     <section *ngIf="hasActiveRoutine && diaDeHoy"
+             data-guia="inicio-plan"
              class="stagger-item card relative overflow-hidden">
       <div class="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-accent/10 blur-3xl"
            aria-hidden="true"></div>
@@ -136,7 +137,7 @@
           {{ entrenadoHoy ? 'Entrenar otra vez' : 'Empezar entrenamiento' }}
         </button>
 
-        <app-express-session class="mt-2.5 block"></app-express-session>
+        <app-express-session data-guia="inicio-express" class="mt-2.5 block"></app-express-session>
       </div>
     </section>
 
