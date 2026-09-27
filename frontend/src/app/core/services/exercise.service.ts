@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, shareReplay } from 'rxjs';
-import { Exercise } from '../../shared/models/exercise.model';
+import { Exercise, ExerciseDetail } from '../../shared/models/exercise.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -34,7 +34,20 @@ export class ExerciseService {
     return this.catalogo$;
   }
 
-  getExerciseById(id: string): Observable<Exercise> {
-    return this.http.get<Exercise>(`${this.apiUrl}/${id}`);
+  /**
+   * La ficha de un ejercicio. Se cachea por id mientras dure la sesión: el
+   * catálogo no cambia, y durante un entrenamiento es normal abrir y cerrar
+   * la misma ficha varias veces entre series.
+   */
+  private fichas = new Map<string, Observable<ExerciseDetail>>();
+
+  getExerciseDetail(id: string): Observable<ExerciseDetail> {
+    let ficha = this.fichas.get(id);
+    if (!ficha) {
+      ficha = this.http.get<ExerciseDetail>(`${this.apiUrl}/${id}`)
+        .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+      this.fichas.set(id, ficha);
+    }
+    return ficha;
   }
 }

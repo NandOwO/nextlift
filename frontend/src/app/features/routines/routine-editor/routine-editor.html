@@ -142,6 +142,7 @@
         (remove)="removeExercise(ex.internal_id)"
         (toggleSuperset)="toggleSupersetSelection(ex.internal_id)"
         (unlinkSuperset)="unlinkSuperset(ex.internal_id)"
+        (verFicha)="ficha.abrir(ex.exercise_id, ex.exercise_name)"
       >
         <!-- Custom preview when dragging -->
         <div *cdkDragPreview class="bg-surface/90 backdrop-blur-sm border border-accent rounded-2xl p-4 shadow-2xl flex items-center gap-3">
@@ -519,3 +520,6 @@
     </div>
   </div>
 </div>
+
+<!-- Tecnica y musculos del ejercicio. Se abre tocando la miniatura. -->
+<app-exercise-sheet #ficha></app-exercise-sheet>

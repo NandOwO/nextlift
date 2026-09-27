@@ -10,6 +10,7 @@ import { RoutineService } from '../../../core/services/routine.service';
 import { Subscription, interval } from 'rxjs';
 import { ExerciseSelectorComponent } from '../../routines/components/exercise-selector/exercise-selector';
 import { RecordCelebration } from '../components/record-celebration/record-celebration';
+import { ExerciseSheet } from '../../../shared/components/exercise-sheet/exercise-sheet';
 import { mensajeDeError } from '../../../core/interceptors/auth.interceptor';
 import { NotificationService } from '../../../core/services/notification.service';
 import { OfflineSyncService } from '../../../core/services/offline-sync.service';
@@ -20,7 +21,7 @@ import { PreferencesService } from '../../../core/services/preferences.service';
 @Component({
   selector: 'app-workout-active',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideCheck, LucideChevronLeft, LucideChevronRight, LucideX, LucideRefreshCw, LucidePlay, ExerciseSelectorComponent, RecordCelebration, RouterModule],
+  imports: [CommonModule, FormsModule, LucideCheck, LucideChevronLeft, LucideChevronRight, LucideX, LucideRefreshCw, LucidePlay, ExerciseSelectorComponent, RecordCelebration, ExerciseSheet, RouterModule],
   templateUrl: './workout-active.html',
   animations: [
     trigger('slideRight', [

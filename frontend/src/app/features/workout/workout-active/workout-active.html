@@ -99,9 +99,28 @@
         </button>
       </div>
       
-      <div class="w-full aspect-video bg-white rounded-2xl mb-2 relative flex items-center justify-center overflow-hidden">
+      <!--
+        La imagen abre la ficha del ejercicio. Es donde va la mano cuando uno
+        duda de si lo esta haciendo bien, y hasta ahora era un adorno inerte.
+        Boton y no div con (click): se llega con el teclado y se anuncia.
+      -->
+      <button type="button" (click)="ficha.abrir(currentExercise.exercise.id, currentExercise.exercise.name)"
+              class="group w-full aspect-video bg-white rounded-2xl mb-2 relative flex items-center justify-center
+                     overflow-hidden border-0 p-0 cursor-pointer
+                     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              [attr.aria-label]="'Ver como se hace ' + currentExercise.exercise.name">
         <img *ngIf="currentExercise.exercise.imageUrl" [src]="currentExercise.exercise.imageUrl" [alt]="currentExercise.exercise.name" class="object-contain w-full h-full mix-blend-multiply p-4" />
-      </div>
+
+        <!-- Que se vea que se puede tocar: sin esto nadie lo descubre. -->
+        <span class="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-canvas/85 px-2.5 py-1.5
+                     text-2xs font-bold text-text-primary backdrop-blur-sm transition-transform group-hover:scale-105">
+          <svg class="h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>
+          </svg>
+          Cómo se hace
+        </span>
+      </button>
       <p class="text-center text-2xs text-faint font-medium mb-6 mt-0">
         &copy; Gym visual &mdash; https://gymvisual.com/
       </p>
@@ -269,3 +288,6 @@
 </div>
 
 <app-exercise-selector #exerciseSelector [singleSelect]="true" (onSelect)="handleSwap($event)"></app-exercise-selector>
+
+<!-- Tecnica y musculos del ejercicio. Se abre tocando la imagen. -->
+<app-exercise-sheet #ficha></app-exercise-sheet>

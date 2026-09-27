@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { nombreDeGrupo } from '../../../../shared/vocabulario';
 import { CommonModule } from '@angular/common';
 import { MuscleVolume } from '../../../../shared/models/analysis.model';
 import { UnitsService } from '../../../../core/services/units.service';
@@ -229,33 +230,9 @@ export class MuscleHeatmap {
     this.seleccionado = this.seleccionado === grupo ? null : grupo;
   }
 
-  /**
-   * Los grupos llegan del backend sin tildes ("cuadriceps", "triceps") porque
-   * ahí son claves, no texto. Ponerles la tilde es cosa de la pantalla: en una
-   * app en castellano, "Cuadriceps" canta.
-   */
-  private static readonly NOMBRES: Record<string, string> = {
-    cuadriceps: 'Cuádriceps',
-    triceps: 'Tríceps',
-    biceps: 'Bíceps',
-    gluteos: 'Glúteos',
-    isquios: 'Isquios',
-    gemelos: 'Gemelos',
-    abdomen: 'Abdomen',
-    espalda: 'Espalda',
-    pecho: 'Pecho',
-    hombros: 'Hombros',
-    trapecio: 'Trapecio',
-    antebrazos: 'Antebrazos',
-    aductores: 'Aductores',
-    abductores: 'Abductores',
-    cuello: 'Cuello'
-  };
-
+  
   nombre(grupo: string | null): string {
-    if (!grupo) return '';
-    return MuscleHeatmap.NOMBRES[grupo]
-        ?? grupo.charAt(0).toUpperCase() + grupo.slice(1);
+    return nombreDeGrupo(grupo);
   }
 
   etiquetaLarga(grupo: string): string {

@@ -31,9 +31,24 @@ import { LucideGripVertical, LucideTrash2, LucideUnlink } from '@lucide/angular'
           <svg lucideGripVertical class="w-5 h-5"></svg>
         </button>
         
-        <div class="w-12 h-12 bg-border-custom rounded-lg overflow-hidden shrink-0">
+        <!--
+          La miniatura abre la ficha del ejercicio: al montar una rutina es
+          cuando uno duda de si sabe hacer lo que esta metiendo. Boton y no
+          div para que se llegue con el teclado.
+        -->
+        <button type="button" (click)="verFicha.emit()"
+                class="w-12 h-12 bg-border-custom rounded-lg overflow-hidden shrink-0 border-0 p-0 cursor-pointer
+                       relative group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                [attr.aria-label]="'Ver como se hace ' + (exercise.exercise_name || 'el ejercicio')">
           <img *ngIf="exercise.image_url" [src]="exercise.image_url" [alt]="exercise.exercise_name || 'Ejercicio'" loading="lazy" class="w-full h-full object-cover" />
-        </div>
+          <span class="absolute inset-0 flex items-center justify-center bg-canvas/70 opacity-0
+                       transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+            <svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>
+            </svg>
+          </span>
+        </button>
         
         <div class="flex-1 font-bold text-white text-lg leading-tight">
           {{ exercise.exercise_name }}
@@ -108,6 +123,8 @@ export class ExerciseItemComponent {
   @Output() remove = new EventEmitter<void>();
   @Output() toggleSuperset = new EventEmitter<void>();
   @Output() unlinkSuperset = new EventEmitter<void>();
+  /** Tocar la miniatura: el editor abre la ficha del ejercicio. */
+  @Output() verFicha = new EventEmitter<void>();
 
   onCardClick() {
     if (this.isSupersetMode) {

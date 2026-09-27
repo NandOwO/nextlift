@@ -8,6 +8,7 @@ import {
 } from '@lucide/angular';
 import { ExerciseSelectorComponent } from '../components/exercise-selector/exercise-selector';
 import { ExerciseItemComponent } from '../components/exercise-item/exercise-item';
+import { ExerciseSheet } from '../../../shared/components/exercise-sheet/exercise-sheet';
 import { ShareSheetComponent } from '../components/share-sheet/share-sheet';
 import { RoutineService } from '../../../core/services/routine.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -22,7 +23,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, DragDropModule,
-    ExerciseSelectorComponent, ExerciseItemComponent, ShareSheetComponent,
+    ExerciseSelectorComponent, ExerciseItemComponent, ShareSheetComponent, ExerciseSheet,
     LucideSave, LucidePlus, LucideShare2, LucideArrowLeft, LucideTrash2, LucideX, LucidePencil, LucideSparkles, LucideDumbbell
   ],
   templateUrl: './routine-editor.html',

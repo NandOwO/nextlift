@@ -1,5 +1,6 @@
 package com.nexlift.api.controllers;
 
+import com.nexlift.api.dtos.ExerciseDetailDto;
 import com.nexlift.api.dtos.ExerciseDto;
 import com.nexlift.api.services.ExerciseService;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import org.springframework.web.context.request.WebRequest;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/exercises")
@@ -56,5 +58,16 @@ public class ExerciseController {
                 .eTag(etag)
                 .cacheControl(CacheControl.maxAge(Duration.ofHours(6)).cachePrivate())
                 .body(resultado);
+    }
+
+    /**
+     * La ficha de un ejercicio: como se hace, con que y que musculos trabaja.
+     * <p>
+     * Aparte del listado a proposito: las instrucciones son 515 caracteres de
+     * media y en el catalogo entero serian 680 kB de mas en cada carga.
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<ExerciseDetailDto> getExerciseDetail(@PathVariable UUID id) {
+        return ResponseEntity.ok(exerciseService.getExerciseDetail(id));
     }
 }

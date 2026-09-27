@@ -47,39 +47,11 @@ public class AnalysisService {
 
     private static final ZoneId ZONA = ZoneId.systemDefault();
 
-    /**
-     * Los catálogos traen 19 músculos objetivo y 40 secundarios, en inglés y con
-     * granularidad desigual. El mapa de calor necesita un puñado de grupos con
-     * los que se pueda pintar un cuerpo, así que aquí se normalizan.
-     */
-    private static final Map<String, String> GRUPOS = Map.ofEntries(
-            Map.entry("pectorals", "pecho"),
-            Map.entry("chest", "pecho"),
-            Map.entry("serratus anterior", "pecho"),
-            Map.entry("lats", "espalda"),
-            Map.entry("upper back", "espalda"),
-            Map.entry("spine", "espalda"),
-            Map.entry("traps", "trapecio"),
-            Map.entry("delts", "hombros"),
-            Map.entry("shoulders", "hombros"),
-            Map.entry("biceps", "biceps"),
-            Map.entry("triceps", "triceps"),
-            Map.entry("forearms", "antebrazos"),
-            Map.entry("abs", "abdomen"),
-            Map.entry("obliques", "abdomen"),
-            Map.entry("quads", "cuadriceps"),
-            Map.entry("quadriceps", "cuadriceps"),
-            Map.entry("hamstrings", "isquios"),
-            Map.entry("glutes", "gluteos"),
-            Map.entry("calves", "gemelos"),
-            Map.entry("adductors", "aductores"),
-            Map.entry("abductors", "abductores"),
-            Map.entry("cardiovascular system", "cardio"),
-            Map.entry("levator scapulae", "cuello")
-    );
 
     private final AnalysisRepository analysisRepository;
     private final ExerciseRepository exerciseRepository;
+    /** La reduccion de 40 musculos a las zonas de la silueta. Ver MuscleGroupService. */
+    private final MuscleGroupService grupos;
 
     // ---------------------------------------------------------------
     // Récords
@@ -183,8 +155,7 @@ public class AnalysisService {
 
         Map<String, double[]> porGrupo = new LinkedHashMap<>();  // grupo -> [volumen, series]
         for (Object[] f : analysisRepository.volumenPorMusculo(user.getId(), desde)) {
-            String bruto = f[0] == null ? "" : ((String) f[0]).toLowerCase().trim();
-            String grupo = GRUPOS.get(bruto);
+            String grupo = grupos.grupoDe((String) f[0]);
             if (grupo == null || "cardio".equals(grupo)) {
                 continue;  // sin sitio en el mapa corporal
             }
