@@ -94,5 +94,17 @@ import { RouterModule } from '@angular/router';
 })
 export class LegalShell {
   @Input({ required: true }) titulo = '';
-  @Input() actualizado = '31 de agosto de 2026';
+  /**
+   * Fecha por defecto de las tres paginas legales.
+   *
+   * Se toca a mano y a proposito: no es la fecha de compilacion, sino la del
+   * ultimo cambio con efectos sobre quien lee. Si saliera de `new Date()`
+   * cambiaria en cada despliegue y dejaria de significar nada; y si no se
+   * tocara al reescribir el texto, diria que no ha cambiado cuando si lo ha
+   * hecho. Al reescribir una de estas paginas, actualizala.
+   *
+   * 27 de septiembre de 2026: las tres pasan del marco europeo (RGPD, AEPD) al
+   * peruano (Ley N.o 29733, ANPD, INDECOPI) y se rellenan los datos del titular.
+   */
+  @Input() actualizado = '27 de septiembre de 2026';
 }

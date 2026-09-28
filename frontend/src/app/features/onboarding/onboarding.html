@@ -29,7 +29,7 @@
       <p class="text-sm text-subtle font-medium uppercase tracking-wider m-0">
         Paso {{step}} de {{totalSteps}}
       </p>
-      <p class="text-sm font-bold text-accent m-0">NextLift</p>
+      <p class="text-sm font-bold text-accent m-0">NexLift</p>
     </div>
   </div>
 
@@ -112,6 +112,23 @@
             <option value="otro">Otro</option>
           </select>
         </div>
+
+        <!--
+          Peso, altura, edad y sexo son datos de salud, y el articulo 2.5 de la
+          Ley 29733 los considera sensibles: hacen falta consentimiento expreso
+          y saber para que se piden. La politica de privacidad decia que ese
+          consentimiento se da al completar el cuestionario, y el cuestionario
+          no decia nada.
+
+          Va en el paso 1 y no en el ultimo porque es donde se escriben: un
+          aviso al final llega cuando ya estan dentro.
+        -->
+        <p class="m-0 pt-2 text-xs leading-relaxed text-subtle">
+          Estos datos son de salud y los usamos solo para calcular tus rutinas y
+          tu progreso. No se comparten con nadie ni se usan para publicidad.
+          Puedes consultarlos, cambiarlos o borrarlos cuando quieras; lo explica
+          la <a routerLink="/privacidad" class="text-text-primary underline decoration-border-custom hover:text-accent">política de privacidad</a>.
+        </p>
       </div>
 
       <!-- Step 2: Actividad Física -->

@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { trigger, transition, style, animate, state } from '@angular/animations';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LucideDumbbell } from '@lucide/angular';
 
 import { OnboardingService } from '../../core/services/onboarding.service';
@@ -12,7 +12,7 @@ import { UnitsService } from '../../core/services/units.service';
 @Component({
   selector: 'app-onboarding',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LucideDumbbell],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, LucideDumbbell],
   templateUrl: './onboarding.html',
   animations: [
     trigger('slideAnimation', [

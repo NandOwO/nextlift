@@ -1,19 +1,28 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { LegalShell } from './legal-shell';
+import { TITULAR, nombreDelTitular } from './titular';
 
 /**
  * Términos y condiciones.
  *
+ * Marco legal: Perú. La versión anterior se remitía a «la legislación española»
+ * y a los tribunales del domicilio del consumidor según el derecho europeo, que
+ * no es donde se presta este servicio. Aquí se citan el Código de Protección y
+ * Defensa del Consumidor (Ley N.º 29571) e INDECOPI, que es a donde de verdad
+ * puede acudir quien use la app.
+ *
  * IMPORTANTE: redacción base, no revisada por un abogado. Antes de publicar hay
- * que rellenar los campos [PENDIENTE] y revisarla con asesoría legal, sobre todo
- * el apartado de salud: una app de entrenamiento que sugiere cargas necesita un
- * descargo de responsabilidad claro y visible.
+ * que constituir la entidad y rellenar `titular.ts`, y revisar con asesoría
+ * legal sobre todo el apartado de salud: una app que sugiere cargas necesita un
+ * descargo claro y visible, y el límite de responsabilidad no puede recortar
+ * los derechos que el Código del Consumidor declara irrenunciables.
  */
 @Component({
   selector: 'app-terms',
   standalone: true,
-  imports: [LegalShell, RouterModule],
+  imports: [CommonModule, LegalShell, RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-legal-shell titulo="Términos y condiciones">
@@ -28,7 +37,15 @@ import { LegalShell } from './legal-shell';
       <p>
         NexLift es una aplicación para planificar rutinas de gimnasio, registrar
         tus series y seguir tu progreso. El servicio lo presta
-        <strong>[PENDIENTE: nombre o razón social del titular]</strong>.
+        <strong>{{ titular }}</strong>, con domicilio en
+        <strong>{{ t.domicilio }}</strong>, a través de
+        <code>{{ t.dominio }}</code>.
+      </p>
+      <p *ngIf="t.provisional">
+        NexLift todavía no está constituido como empresa. Se ofrece como proyecto
+        personal y sin coste; cuando exista entidad inscrita, su razón social y
+        su RUC se publicarán aquí y en la
+        <a routerLink="/contacto">página de contacto</a>.
       </p>
 
       <div class="destacado">
@@ -37,7 +54,7 @@ import { LegalShell } from './legal-shell';
           Las rutinas, cargas y repeticiones que sugiere la aplicación se generan
           automáticamente a partir de los datos que introduces. <strong>No son una
           prescripción médica ni sustituyen la valoración de un profesional
-          sanitario ni de un entrenador cualificado.</strong>
+          de la salud ni de un entrenador cualificado.</strong>
         </p>
         <p>
           Consulta con un profesional antes de empezar un programa de
@@ -79,9 +96,10 @@ import { LegalShell } from './legal-shell';
       <h2>6. Disponibilidad del servicio</h2>
       <p>
         Hacemos lo posible por mantener NexLift funcionando, pero no garantizamos
-        disponibilidad ininterrumpida. Puede haber cortes por mantenimiento,
-        fallos de proveedores o causas ajenas. Tampoco garantizamos que la
-        aplicación esté libre de errores.
+        disponibilidad ininterrumpida. La aplicación se sirve desde un equipo del
+        titular, así que puede haber cortes por mantenimiento, por fallos de
+        conexión o de suministro, o por causas ajenas. Tampoco garantizamos que
+        la aplicación esté libre de errores.
       </p>
       <p>
         Podemos cambiar o retirar funciones. Si un cambio te afecta de forma
@@ -95,8 +113,10 @@ import { LegalShell } from './legal-shell';
         o fuerza mayor, ni por daños indirectos o lucro cesante.
       </p>
       <p>
-        Nada en estos términos excluye la responsabilidad que no pueda excluirse
-        legalmente, ni los derechos que te correspondan como consumidor.
+        Nada en estos términos recorta los derechos que el
+        <strong>Código de Protección y Defensa del Consumidor</strong>
+        (Ley N.º 29571) reconoce como irrenunciables, ni excluye la
+        responsabilidad que no pueda excluirse legalmente.
       </p>
 
       <h2>8. Cancelación</h2>
@@ -113,14 +133,25 @@ import { LegalShell } from './legal-shell';
         aceptarlo; si no estás de acuerdo, puedes cerrar tu cuenta.
       </p>
 
-      <h2>10. Ley aplicable</h2>
+      <h2>10. Ley aplicable y reclamos</h2>
       <p>
-        Estos términos se rigen por la legislación española. Para cualquier
-        controversia, si actúas como consumidor podrás acudir a los tribunales de
-        tu domicilio.
+        Estos términos se rigen por la legislación peruana y se someten a los
+        jueces y tribunales de <strong>Lima, Perú</strong>.
+      </p>
+      <p>
+        Si algo no te ha parecido bien, escríbenos primero a
+        <strong>{{ t.correos.soporte }}</strong>: casi todo se resuelve así. Si
+        aun así no quedas conforme, como consumidor puedes acudir al
+        <a href="https://www.indecopi.gob.pe" target="_blank" rel="noopener noreferrer">INDECOPI</a>.
+        Para asuntos sobre tus datos personales, la vía es la Autoridad Nacional
+        de Protección de Datos Personales, como se explica en la
+        <a routerLink="/privacidad">política de privacidad</a>.
       </p>
 
     </app-legal-shell>
   `
 })
-export class Terms {}
+export class Terms {
+  readonly t = TITULAR;
+  readonly titular = nombreDelTitular();
+}

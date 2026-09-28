@@ -31,7 +31,7 @@ export class Home implements OnInit, OnDestroy {
       id: 3,
       image: '/img/hero-3.webp',
       title: 'Alcanza tus metas',
-      subtitle: 'Únete a NextLift y transforma tu disciplina en resultados visibles.'
+      subtitle: 'Únete a NexLift y transforma tu disciplina en resultados visibles.'
     }
   ];
   currentSlide = 0;

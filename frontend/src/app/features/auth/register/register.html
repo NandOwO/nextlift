@@ -18,7 +18,7 @@
       
       <h2 class="text-3xl font-bold text-text-primary mb-2 tracking-tight">Crea tu cuenta</h2>
       <p class="text-subtle text-center text-sm px-4 mb-4">
-        Únete a NextLift y comienza tu transformación hoy mismo.
+        Únete a NexLift y comienza tu transformación hoy mismo.
       </p>
     </div>
 
@@ -87,6 +87,26 @@
           >
             {{ loading ? 'CREANDO...' : 'Registrarse' }}
           </button>
+
+          <!--
+            La politica de privacidad dice que el consentimiento se pide al
+            registrarse, y aqui no se pedia nada: no habia ni un enlace a la
+            politica en toda la pantalla. La Ley 29733 exige que el
+            consentimiento sea previo e informado, y no lo es si el texto no
+            esta delante antes de pulsar.
+
+            Debajo del boton y no encima a proposito: el orden de lectura lleva
+            del boton al aviso, asi que se ve sin empujar el formulario hacia
+            abajo, y los enlaces quedan fuera del recorrido de tabulacion de los
+            campos.
+          -->
+          <p class="mt-4 text-center text-xs leading-relaxed text-subtle">
+            Al crear la cuenta aceptas los
+            <a routerLink="/terminos" class="text-text-primary underline decoration-border-custom hover:text-accent">términos y condiciones</a>
+            y la
+            <a routerLink="/privacidad" class="text-text-primary underline decoration-border-custom hover:text-accent">política de privacidad</a>,
+            que explica qué datos guardamos y cómo pedirlos o borrarlos.
+          </p>
         </div>
       </form>
 

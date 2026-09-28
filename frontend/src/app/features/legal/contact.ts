@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { LegalShell } from './legal-shell';
+import { TITULAR, nombreDelTitular } from './titular';
 
 /**
  * Página de contacto.
@@ -14,7 +15,9 @@ import { LegalShell } from './legal-shell';
  * correo y protección anti-bot. Un enlace mailto funciona hoy, no se puede
  * romper en silencio y llega igual.
  *
- * PENDIENTE: sustituir las direcciones por las reales antes de publicar.
+ * Las direcciones y los datos del titular salen de `titular.ts`, que es también
+ * donde está la advertencia de que un correo `@…duckdns.org` no recibe nada
+ * hasta que haya un MX apuntando a un buzón de verdad.
  */
 @Component({
   selector: 'app-contact',
@@ -49,9 +52,11 @@ import { LegalShell } from './legal-shell';
 
       <h2>Cuánto tardamos</h2>
       <p>
-        Respondemos en un plazo de <strong>2 a 3 días laborables</strong>. Las
-        solicitudes sobre datos personales tienen por ley un plazo máximo de un
-        mes, aunque solemos contestar mucho antes.
+        Respondemos en un plazo de <strong>2 a 3 días hábiles</strong>. Las
+        solicitudes sobre datos personales tienen plazo legal: <strong>20 días
+        hábiles</strong> para el derecho de acceso y <strong>10 días hábiles</strong>
+        para los demás, según el Reglamento de la Ley N.º 29733. Solemos contestar
+        mucho antes.
       </p>
 
       <h2>Si nos escribes por un fallo</h2>
@@ -66,9 +71,15 @@ import { LegalShell } from './legal-shell';
 
       <h2>Datos del titular</h2>
       <p>
-        <strong>[PENDIENTE: nombre o razón social]</strong><br>
-        <strong>[PENDIENTE: domicilio completo]</strong><br>
-        <strong>[PENDIENTE: NIF/CIF, si procede]</strong>
+        <strong>{{ titular }}</strong><br>
+        {{ t.domicilio }}<br>
+        <ng-container *ngIf="t.ruc">RUC {{ t.ruc }}<br></ng-container>
+        {{ t.dominio }}
+      </p>
+      <p *ngIf="t.provisional" class="text-sm text-subtle">
+        NexLift es un proyecto personal y aún no está constituido como empresa,
+        así que todavía no hay razón social inscrita ni RUC que indicar. En cuanto
+        lo esté, estos datos se publicarán aquí.
       </p>
 
       <p class="mt-4">
@@ -80,23 +91,26 @@ import { LegalShell } from './legal-shell';
   `
 })
 export class Contact {
+  readonly t = TITULAR;
+  readonly titular = nombreDelTitular();
+
   vias = [
     {
       titulo: 'Soporte y sugerencias',
       descripcion: 'Fallos, dudas de uso o ideas para mejorar la app.',
-      correo: 'hola@nexlift.app',
+      correo: TITULAR.correos.soporte,
       icono: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'
     },
     {
       titulo: 'Privacidad y tus datos',
       descripcion: 'Acceso, rectificación, portabilidad o borrado de tu cuenta.',
-      correo: 'privacidad@nexlift.app',
+      correo: TITULAR.correos.privacidad,
       icono: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'
     },
     {
       titulo: 'Seguridad',
       descripcion: '¿Has encontrado una vulnerabilidad? Cuéntanoslo antes de publicarla.',
-      correo: 'seguridad@nexlift.app',
+      correo: TITULAR.correos.seguridad,
       icono: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'
     }
   ];
