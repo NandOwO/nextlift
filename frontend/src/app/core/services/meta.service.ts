@@ -19,10 +19,20 @@ export interface MetadatosRuta {
 @Injectable({ providedIn: 'root' })
 export class MetaService {
 
-  /** Cambiar por el dominio real al desplegar. */
-  private static readonly BASE = 'https://nexlift.app';
+  /**
+   * El origen se lee del navegador, no se escribe aqui.
+   *
+   * Antes habia un dominio fijo con un comentario que decia «cambiar al
+   * desplegar», que es justo lo que no se cambia: la app sirve desde una URL
+   * de DuckDNS y desde localhost, y en las dos anunciaba como canonica una
+   * direccion de otro sitio. Con el origen real, la vista previa al compartir
+   * y la etiqueta canonica apuntan siempre a donde de verdad esta servida, y
+   * no hay nada que recordar en cada despliegue.
+   */
+  private static get base(): string {
+    return document.location.origin;
+  }
   private static readonly MARCA = 'NexLift';
-  private static readonly IMAGEN = `${MetaService.BASE}/img/og-image.png`;
 
   private title = inject(Title);
   private meta = inject(Meta);
@@ -31,7 +41,7 @@ export class MetaService {
     // La marca al final: en una pestaña estrecha se ve primero lo que distingue
     // a esta pantalla, no el nombre repetido en todas.
     const titulo = `${datos.titulo} · ${MetaService.MARCA}`;
-    const canonica = `${MetaService.BASE}${url.split('?')[0]}`;
+    const canonica = `${MetaService.base}${url.split('?')[0]}`;
 
     this.title.setTitle(titulo);
     this.meta.updateTag({ name: 'description', content: datos.descripcion });
@@ -39,10 +49,13 @@ export class MetaService {
     this.meta.updateTag({ property: 'og:title', content: titulo });
     this.meta.updateTag({ property: 'og:description', content: datos.descripcion });
     this.meta.updateTag({ property: 'og:url', content: canonica });
-    this.meta.updateTag({ property: 'og:image', content: MetaService.IMAGEN });
+    this.meta.updateTag({ property: 'og:image', content: `${MetaService.base}/img/og-image.png` });
 
     this.meta.updateTag({ name: 'twitter:title', content: titulo });
     this.meta.updateTag({ name: 'twitter:description', content: datos.descripcion });
+    // Tambien la de Twitter: la del index.html lleva el dominio escrito a mano
+    // y se quedaria apuntando fuera.
+    this.meta.updateTag({ name: 'twitter:image', content: `${MetaService.base}/img/og-image.png` });
 
     this.actualizarCanonica(canonica);
 
