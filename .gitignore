@@ -67,3 +67,20 @@ Thumbs.db
 *.rar
 *.zip
 *.7z
+
+# ---------------------------------------------------------------
+# Skills de agentes instaladas con `skills add`
+#
+# Son 17 MB de audio y vídeo descargados: no son código del proyecto y se
+# reinstalan solos desde skills-lock.json, que SÍ se versiona para que conste
+# qué skill y qué versión se usaron.
+#
+# .claude/skills es un enlace simbólico a .agents/skills, así que se ignoran
+# los dos. El resto de .claude (settings.json) se sigue versionando.
+# ---------------------------------------------------------------
+.agents/
+.claude/skills/
+
+# Lo que genera /brag: vídeos y composiciones, no código.
+brag-output/
+brag-output-*/
