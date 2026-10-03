@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { forkJoin } from 'rxjs';
 import { RouterModule, Router } from '@angular/router';
 import { trigger, transition, style, animate, query, stagger } from '@angular/animations';
 import { RecommendationCardComponent, Recommendation } from './components/recommendation-card/recommendation-card';
@@ -337,30 +338,49 @@ export class Dashboard implements OnInit {
 
       // 3. Fetch Calendar & Weekly Progress
       const today = new Date();
-      this.progressService.getCalendarDays(today.getMonth() + 1, today.getFullYear()).subscribe({
-        next: (summary) => {
-          this.streak = summary.currentStreak;
-          
-          // calculate weekly progress
-          const currentDayOfWeek = today.getDay() === 0 ? 6 : today.getDay() - 1; // 0=L, 6=D
-          this.indiceHoy = currentDayOfWeek;
-          const startOfWeek = new Date(today);
-          startOfWeek.setDate(today.getDate() - currentDayOfWeek);
-          startOfWeek.setHours(0,0,0,0);
-          
+      const currentDayOfWeek = today.getDay() === 0 ? 6 : today.getDay() - 1; // 0=L, 6=D
+      this.indiceHoy = currentDayOfWeek;
+      const startOfWeek = new Date(today);
+      startOfWeek.setDate(today.getDate() - currentDayOfWeek);
+      startOfWeek.setHours(0, 0, 0, 0);
+
+      /*
+        El calendario se pide por meses, y la semana en curso no siempre cabe
+        en uno. Antes se pedia solo el mes de hoy: quien abriera la app un
+        martes 2 veia "0 entrenamientos esta semana" aunque hubiera entrenado
+        el lunes 1, porque el lunes caia en el mes anterior y no venia en la
+        respuesta. Pasaba en los primeros dias de casi todos los meses.
+
+        Asi que se piden los meses que la semana toca de verdad: uno, o dos
+        cuando empieza en el mes anterior.
+       */
+      const meses = [{ mes: today.getMonth() + 1, anio: today.getFullYear() }];
+      if (startOfWeek.getMonth() !== today.getMonth()) {
+        meses.unshift({ mes: startOfWeek.getMonth() + 1, anio: startOfWeek.getFullYear() });
+      }
+
+      forkJoin(meses.map(m => this.progressService.getCalendarDays(m.mes, m.anio))).subscribe({
+        next: (resumenes) => {
+          // La racha la calcula el servidor sobre todo el historial, no sobre
+          // el mes pedido, asi que vale la de cualquiera de las respuestas.
+          this.streak = resumenes[resumenes.length - 1].currentStreak;
+
           const diasUnicos = new Set<string>();
           let weekVolume = 0;
-          
-          summary.days.forEach(d => {
-            const date = new Date(d.date + 'T12:00:00');
-            if (date >= startOfWeek && date <= today) {
-              const dayIdx = date.getDay() === 0 ? 6 : date.getDay() - 1;
-              this.daysTrainedThisWeek[dayIdx] = true;
-              // Contar DIAS distintos: dos sesiones el mismo dia son un dia.
-              diasUnicos.add(d.date);
-              weekVolume += d.totalVolumeKg;
+
+          for (const resumen of resumenes) {
+            for (const d of resumen.days) {
+              const date = new Date(d.date + 'T12:00:00');
+              if (date >= startOfWeek && date <= today) {
+                const dayIdx = date.getDay() === 0 ? 6 : date.getDay() - 1;
+                this.daysTrainedThisWeek[dayIdx] = true;
+                // Contar DIAS distintos: dos sesiones el mismo dia son un dia.
+                diasUnicos.add(d.date);
+                weekVolume += d.totalVolumeKg;
+              }
             }
-          });
+          }
+
           this.diasEntrenadosSemana = diasUnicos.size;
           this.entrenadoHoy = this.daysTrainedThisWeek[currentDayOfWeek];
           this.weeklyProgress = diasUnicos.size;
