@@ -35,8 +35,19 @@
 
       <!-- Volume -->
       <div class="bg-surface border border-border-custom rounded-3xl p-6 flex flex-col items-center justify-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-pink-500 mb-2">
-          <path d="M6 5.5v13M18 5.5v13M3 8h6M15 8h6M3 16h6M15 16h6"></path>
+        <!--
+          La mancuerna iba dibujada como cuatro barras sueltas y en rosa, un
+          color que no esta en la paleta de la app: al lado del reloj gris se
+          leia como un glifo roto, no como un icono. Ahora es la mancuerna de
+          siempre y en el gris de su pareja, que es lo que la tarjeta pide: el
+          dato es la cifra, no el adorno.
+        -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted mb-2">
+          <path d="M14.4 14.4 9.6 9.6"></path>
+          <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"></path>
+          <path d="m21.5 21.5-1.4-1.4"></path>
+          <path d="M3.9 3.9 2.5 2.5"></path>
+          <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"></path>
         </svg>
         <div class="text-xl font-black text-white">{{ unidades.volumenNumero(totalVolume) }} <span class="text-xs">{{ unidades.unidadVolumen(totalVolume) }}</span></div>
         <div class="text-2xs font-bold text-subtle tracking-widest uppercase">Volumen Total</div>
