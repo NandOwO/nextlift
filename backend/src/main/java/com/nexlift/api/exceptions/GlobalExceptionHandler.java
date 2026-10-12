@@ -2,6 +2,7 @@ package com.nexlift.api.exceptions;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -14,6 +15,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -106,6 +108,47 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Datos inválidos", ex.getMessage());
+    }
+
+    /**
+     * La base rechaza la escritura: clave ajena, unicidad o un NOT NULL.
+     *
+     * Sin esto lo recogia el catch-all y salia un 500 "error interno", que es
+     * mentira: el servidor esta bien y quien se equivoco fue quien llamo. Crear
+     * una rutina apuntando a un ejercicio que no existe devolvia 500, cuando es
+     * un 400 de manual.
+     *
+     * Se mira el SQLState de PostgreSQL y no el texto del mensaje, porque el
+     * texto cambia con la version del driver y con el idioma del servidor.
+     * El detalle que se devuelve no incluye el nombre de la restriccion ni el
+     * SQL: eso describe el esquema por dentro y no es asunto de quien llama.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleIntegridad(DataIntegrityViolationException ex) {
+        String estado = sqlState(ex);
+        return switch (estado == null ? "" : estado) {
+            case "23503" -> problem(HttpStatus.BAD_REQUEST, "Referencia inválida",
+                    "Alguno de los elementos que has indicado no existe.");
+            case "23505" -> problem(HttpStatus.CONFLICT, "Conflicto con el estado actual",
+                    "Ya existe un registro con esos datos.");
+            case "23502" -> problem(HttpStatus.BAD_REQUEST, "Datos inválidos",
+                    "Falta un campo obligatorio.");
+            case "23514" -> problem(HttpStatus.BAD_REQUEST, "Datos inválidos",
+                    "Alguno de los valores está fuera de lo permitido.");
+            default -> problem(HttpStatus.CONFLICT, "Conflicto con el estado actual",
+                    "La operación choca con los datos que ya hay guardados.");
+        };
+    }
+
+    /** Baja por la cadena de causas hasta la SQLException, que es la que trae el estado. */
+    private static String sqlState(Throwable t) {
+        for (Throwable c = t; c != null; c = c.getCause()) {
+            if (c instanceof SQLException sql && sql.getSQLState() != null) {
+                return sql.getSQLState();
+            }
+            if (c.getCause() == c) break;
+        }
+        return null;
     }
 
     /**
