@@ -18,6 +18,57 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+/**
+ * Configuración de seguridad.
+ *
+ * <h2>El modelo de autorización es por propiedad del recurso, no por rol</h2>
+ *
+ * Aquí no hay {@code hasRole} y es deliberado. NexLift tiene un solo tipo de
+ * actor: quien entrena. No existe panel de administración, ni nadie que
+ * supervise a otros, ni datos compartidos que alguien tenga que moderar, así
+ * que un rol elevado no tendría a qué dar acceso. Lo que gobierna el acceso es
+ * a <em>qué datos</em> llega cada quien, y eso se decide por propiedad:
+ *
+ * <ul>
+ *   <li><b>La identidad nunca viene del cliente.</b> Ningún endpoint acepta un
+ *       identificador de usuario como parámetro. Los servicios reciben el
+ *       {@code User} autenticado que resuelve {@link JwtAuthenticationFilter} a
+ *       partir del token, de modo que no hay nada que manipular en la petición
+ *       para hacerse pasar por otra persona.</li>
+ *   <li><b>Las consultas se acotan por ese usuario.</b> Los repositorios buscan
+ *       por {@code userId}, no por el id suelto del recurso.</li>
+ *   <li><b>El único id que llega de fuera se valida antes de usarse.</b> Es el
+ *       de la sesión de entrenamiento, y se comprueba contra su dueño antes de
+ *       tocar nada.</li>
+ *   <li><b>Lo ajeno responde 404 y no 403.</b> Un 403 confirmaría que ese
+ *       identificador existe; el 404 no dice ni que sí ni que no.</li>
+ * </ul>
+ *
+ * Las carpetas 10 y 11 de la colección de Postman comprueban esto de punta a
+ * punta: una segunda cuenta intenta leer, modificar y borrar la rutina de la
+ * primera, y recibe 404 en los tres casos sin que la rutina se altere.
+ *
+ * <h2>Las tres rutas abiertas</h2>
+ *
+ * <ul>
+ *   <li>{@code /api/auth/**} — registro, login y renovación: hay que poder
+ *       llegar sin token, que es justo lo que se viene a conseguir. Es también
+ *       la única parte con límite de intentos por IP, porque es la única donde
+ *       se puede probar a adivinar.</li>
+ *   <li>{@code /api/routines/shared/**} — el enlace para compartir una rutina.
+ *       El token del enlace <em>es</em> la credencial: quien lo tiene puede
+ *       verla, y quien la compartió puede revocarlo.</li>
+ *   <li>{@code /actuator/health} — lo consulta el contenedor para saber si la
+ *       aplicación arrancó. Solo devuelve el estado.</li>
+ * </ul>
+ *
+ * <h2>Sin sesión y sin CSRF, a propósito</h2>
+ *
+ * La política es {@code STATELESS}: el servidor no guarda sesión y cada
+ * petición se autentica sola con su token. Por eso CSRF está desactivado —no
+ * hay cookie de sesión que un sitio ajeno pueda hacer viajar sin querer, y el
+ * token va en una cabecera que solo pone la aplicación.
+ */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
