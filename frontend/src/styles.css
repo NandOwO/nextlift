@@ -64,6 +64,10 @@
     --text-secondary: 108 117 125;
     --surface-alto: 241 243 245;
     --accent: 217 4 41;
+    /* Texto sobre el acento. En claro el rojo aguanta el blanco (5,3:1); en oscuro
+     * el naranja no (3,2:1), asi que ahi va el tono del lienzo (6,3:1). Ajuste
+     * tras las pruebas de usabilidad. */
+    --on-accent: 255 255 255;
     --steel: 71 85 105;
     --steel-dim: 203 213 225;
     --success: 21 128 61;
@@ -86,6 +90,7 @@
     --text-primary: 243 238 228;
     --text-secondary: 167 158 143;
     --accent: 255 87 34;
+    --on-accent: 11 10 9;
     --steel: 139 155 163;
     --steel-dim: 53 64 74;
     --success: 127 191 106;
@@ -110,6 +115,7 @@
       --text-primary: 243 238 228;
       --text-secondary: 167 158 143;
       --accent: 255 87 34;
+    --on-accent: 11 10 9;
       --steel: 139 155 163;
       --steel-dim: 53 64 74;
       --success: 127 191 106;
@@ -182,7 +188,7 @@
   }
 
   .btn-primary {
-    @apply btn bg-accent text-white shadow-accent hover:shadow-accent-lg;
+    @apply btn bg-accent text-on-accent shadow-accent hover:shadow-accent-lg;
   }
 
   /*

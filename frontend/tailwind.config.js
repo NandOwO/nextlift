@@ -85,6 +85,7 @@ module.exports = {
         'text-primary': conAlfa('--text-primary'),
         'text-secondary': conAlfa('--text-secondary'),
         accent: conAlfa('--accent'),
+        'on-accent': conAlfa('--on-accent'),
         'surface-alto': conAlfa('--surface-alto'),
 
         /*

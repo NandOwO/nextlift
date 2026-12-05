@@ -74,7 +74,7 @@ import { AuthService } from '../../../core/services/auth.service';
         <button 
           (click)="importRoutine()"
           [disabled]="isImporting"
-          class="w-full mt-6 flex items-center justify-center gap-2 py-4 bg-accent text-white rounded-2xl font-bold cursor-pointer hover:bg-accent/90 transition-colors disabled:opacity-50"
+          class="w-full mt-6 flex items-center justify-center gap-2 py-4 bg-accent text-on-accent rounded-2xl font-bold cursor-pointer hover:bg-accent/90 transition-colors disabled:opacity-50"
         >
           <span *ngIf="isImporting" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
           <svg *ngIf="!isImporting" lucideDownload class="w-5 h-5"></svg>

@@ -66,7 +66,7 @@ import { NotificationService } from '../../../core/services/notification.service
           </button>
 
           <button type="button" (click)="guia.siguiente()"
-                  class="rounded-xl border-0 bg-accent px-5 py-2.5 text-sm font-bold text-white cursor-pointer transition-opacity hover:opacity-90">
+                  class="rounded-xl border-0 bg-accent px-5 py-2.5 text-sm font-bold text-on-accent cursor-pointer transition-opacity hover:opacity-90">
             {{ guia.esUltimo ? 'Entendido' : 'Siguiente' }}
           </button>
         </div>

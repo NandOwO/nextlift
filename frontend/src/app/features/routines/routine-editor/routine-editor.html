@@ -54,7 +54,7 @@
         <button 
           (click)="saveRoutine()"
           [disabled]="isSaving"
-          class="w-10 h-10 bg-accent text-white rounded-xl flex items-center justify-center hover:bg-accent/90 transition-colors disabled:opacity-50 border-0 cursor-pointer"
+          class="w-10 h-10 bg-accent text-on-accent rounded-xl flex items-center justify-center hover:bg-accent/90 transition-colors disabled:opacity-50 border-0 cursor-pointer"
         >
           <svg lucideSave class="w-5 h-5"></svg>
         </button>
@@ -69,7 +69,7 @@
       <div *ngFor="let day of days" class="relative group flex items-center shrink-0">
         <div 
           class="flex items-center px-5 py-2.5 rounded-2xl cursor-pointer transition-colors"
-          [ngClass]="activeDayId === day.id ? 'bg-accent text-white' : 'bg-surface text-text-primary hover:text-white'"
+          [ngClass]="activeDayId === day.id ? 'bg-accent text-on-accent' : 'bg-surface text-text-primary hover:text-white'"
           (click)="activeDayId = day.id"
         >
           <input 
@@ -116,7 +116,7 @@
         <button 
           (click)="confirmSuperset()"
           [disabled]="supersetSelection.length < 2"
-          class="px-3 py-1.5 text-sm font-bold bg-accent text-white rounded-lg disabled:opacity-50 border-0 cursor-pointer"
+          class="px-3 py-1.5 text-sm font-bold bg-accent text-on-accent rounded-lg disabled:opacity-50 border-0 cursor-pointer"
         >
           Unir ({{ supersetSelection.length }})
         </button>
@@ -306,7 +306,7 @@
 
     <button 
       (click)="generateDays()"
-      class="w-full bg-accent text-white font-bold py-4 rounded-xl shadow-accent hover:shadow-accent-lg transition-all border-0 cursor-pointer"
+      class="w-full bg-accent text-on-accent font-bold py-4 rounded-xl shadow-accent hover:shadow-accent-lg transition-all border-0 cursor-pointer"
     >
       Continuar
     </button>
@@ -507,7 +507,7 @@
 
           <div class="mt-4 flex gap-2">
             <button type="button" (click)="aceptarSugerencia(s)"
-                    class="flex-1 rounded-xl border-0 bg-accent py-2.5 font-bold text-white cursor-pointer transition-opacity hover:opacity-90">
+                    class="flex-1 rounded-xl border-0 bg-accent py-2.5 font-bold text-on-accent cursor-pointer transition-opacity hover:opacity-90">
               {{ s.kind === 'alternativa' ? 'Sustituir' : 'Añadir' }}
             </button>
             <button type="button" (click)="descartarSugerencia(s)"

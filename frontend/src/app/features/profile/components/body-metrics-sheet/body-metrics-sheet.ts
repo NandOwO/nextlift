@@ -165,7 +165,7 @@ import { GraficaLinea, PuntoSerie } from '../../../../shared/components/line-cha
             <button
               type="submit"
               [disabled]="isPending"
-              class="w-full bg-accent text-white font-black py-4 rounded-xl flex items-center justify-center gap-2 shadow-accent hover:bg-accent/90 active:scale-95 transition-all disabled:opacity-50 border-0 cursor-pointer"
+              class="w-full bg-accent text-on-accent font-black py-4 rounded-xl flex items-center justify-center gap-2 shadow-accent hover:bg-accent/90 active:scale-95 transition-all disabled:opacity-50 border-0 cursor-pointer"
             >
               <svg *ngIf="isPending" lucideLoader2 class="w-5 h-5 animate-spin"></svg>
               {{ isPending ? 'Guardando...' : 'Guardar Ajustes' }}

@@ -26,7 +26,7 @@ import { OfflineSyncService } from '../../../core/services/offline-sync.service'
                 rounded-full border px-4 py-2 text-sm font-medium shadow-card backdrop-blur"
          [class.border-accent]="e.tipo === 'sinConexion'"
          [class.bg-accent]="e.tipo === 'sinConexion'"
-         [class.text-white]="e.tipo === 'sinConexion'"
+         [class.text-on-accent]="e.tipo === 'sinConexion'"
          [class.border-border-custom]="e.tipo !== 'sinConexion'"
          [class.bg-surface]="e.tipo !== 'sinConexion'"
          [class.text-text-primary]="e.tipo !== 'sinConexion'"

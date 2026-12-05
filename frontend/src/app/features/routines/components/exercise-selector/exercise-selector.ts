@@ -29,7 +29,7 @@ import { ExerciseService } from '../../../../core/services/exercise.service';
           <h3 class="font-black text-xl text-white m-0">Seleccionar Ejercicio</h3>
           <button 
             (click)="handleClose()"
-            class="p-2 bg-canvas/80 rounded-full hover:bg-accent hover:text-white transition-colors border-0 cursor-pointer"
+            class="p-2 bg-canvas/80 rounded-full hover:bg-accent hover:text-on-accent transition-colors border-0 cursor-pointer"
           >
             <svg lucideX class="w-5 h-5"></svg>
           </button>
@@ -109,7 +109,7 @@ import { ExerciseService } from '../../../../core/services/exercise.service';
                 <div *ngIf="alreadyAddedIds.includes(ex.id)" class="px-2 h-6 rounded-full bg-surface border border-border-custom flex items-center justify-center text-subtle shadow-md">
                   <span class="text-2xs font-bold uppercase">Agregado</span>
                 </div>
-                <div *ngIf="!alreadyAddedIds.includes(ex.id) && isSelected(ex)" class="w-6 h-6 rounded-full bg-accent flex items-center justify-center text-white shadow-md">
+                <div *ngIf="!alreadyAddedIds.includes(ex.id) && isSelected(ex)" class="w-6 h-6 rounded-full bg-accent flex items-center justify-center text-on-accent shadow-md">
                   <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
                 </div>
                 <div *ngIf="!alreadyAddedIds.includes(ex.id) && !isSelected(ex)" class="w-6 h-6 rounded-full border-2 border-border-custom bg-black/40 backdrop-blur-sm"></div>
@@ -156,7 +156,7 @@ import { ExerciseService } from '../../../../core/services/exercise.service';
           <button
             (click)="handleConfirm()"
             [disabled]="selectedExs.length === 0"
-            class="w-full py-4 bg-accent text-white font-black rounded-2xl flex items-center justify-center gap-2 shadow-accent-lg hover:bg-accent/90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 disabled:hover:bg-accent disabled:shadow-none border-0 cursor-pointer"
+            class="w-full py-4 bg-accent text-on-accent font-black rounded-2xl flex items-center justify-center gap-2 shadow-accent-lg hover:bg-accent/90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 disabled:hover:bg-accent disabled:shadow-none border-0 cursor-pointer"
           >
             {{ singleSelect ? 'Reemplazar ejercicio' : 'Agregar ejercicios (' + selectedExs.length + ')' }}
           </button>

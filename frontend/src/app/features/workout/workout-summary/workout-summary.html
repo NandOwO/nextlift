@@ -10,7 +10,7 @@
     <div @scaleIn class="relative w-32 h-32 mx-auto mb-8">
       <div class="absolute inset-0 bg-accent/20 rounded-full animate-ping opacity-75"></div>
       <div class="absolute inset-2 bg-accent/30 rounded-full"></div>
-      <div class="absolute inset-4 bg-accent text-white rounded-full flex items-center justify-center shadow-accent-lg">
+      <div class="absolute inset-4 bg-accent text-on-accent rounded-full flex items-center justify-center shadow-accent-lg">
         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
@@ -89,7 +89,7 @@
   </div>
 
   <div @slideUpFade class="w-full max-w-sm mx-auto pb-4">
-    <button (click)="goHome()" class="w-full py-4 bg-accent text-white font-black rounded-2xl hover:bg-accent/90 transition-colors shadow-accent mb-4 border-0 cursor-pointer text-lg">
+    <button (click)="goHome()" class="w-full py-4 bg-accent text-on-accent font-black rounded-2xl hover:bg-accent/90 transition-colors shadow-accent mb-4 border-0 cursor-pointer text-lg">
       Volver al inicio
     </button>
     <button (click)="verEnHistorial()" class="w-full py-4 bg-transparent text-muted font-bold hover:text-white transition-colors border-0 cursor-pointer">

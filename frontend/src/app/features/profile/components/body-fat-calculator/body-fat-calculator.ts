@@ -105,7 +105,7 @@ import { LucideChevronDown, LucideAlertCircle, LucideActivity, LucideSave, Lucid
               *ngIf="isValid"
               (click)="handleSave()" 
               [disabled]="isSaving"
-              class="w-full bg-accent hover:bg-accent/90 active:bg-accent text-white text-sm font-bold px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50 border-0 cursor-pointer shadow-accent"
+              class="w-full bg-accent hover:bg-accent/90 active:bg-accent text-on-accent text-sm font-bold px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50 border-0 cursor-pointer shadow-accent"
             >
               <svg *ngIf="isSaving" lucideRefreshCw class="w-4 h-4 animate-spin"></svg>
               <svg *ngIf="!isSaving" lucideSave class="w-4 h-4"></svg>

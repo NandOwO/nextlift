@@ -94,7 +94,7 @@ import {
               <button 
                 (click)="isCompareMode = !isCompareMode"
                 class="flex items-center justify-center gap-2 px-6 py-3 rounded-2xl font-bold transition-all shrink-0 mb-2 border-0 cursor-pointer"
-                [ngClass]="isCompareMode ? 'bg-accent text-white shadow-accent' : 'bg-surface text-muted hover:bg-surface/80 hover:text-white'"
+                [ngClass]="isCompareMode ? 'bg-accent text-on-accent shadow-accent' : 'bg-surface text-muted hover:bg-surface/80 hover:text-white'"
               >
                 <svg lucideMaximize class="w-5 h-5"></svg>
                 {{ isCompareMode ? 'Ver Galería' : 'Comparar' }}

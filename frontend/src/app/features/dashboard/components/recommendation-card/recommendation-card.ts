@@ -43,7 +43,7 @@ export interface Recommendation {
         <button 
           (click)="handleStart()"
           [disabled]="isPending"
-          class="w-full flex items-center justify-center gap-2 py-3.5 bg-accent text-white font-black rounded-2xl shadow-accent hover:scale-[1.02] transition-transform active:scale-95 disabled:opacity-70 disabled:hover:scale-100 border-0 cursor-pointer"
+          class="w-full flex items-center justify-center gap-2 py-3.5 bg-accent text-on-accent font-black rounded-2xl shadow-accent hover:scale-[1.02] transition-transform active:scale-95 disabled:opacity-70 disabled:hover:scale-100 border-0 cursor-pointer"
         >
           {{ isPending ? 'Creando...' : 'Empezar con esta rutina' }}
           <svg *ngIf="!isPending" lucide-icon name="arrow-right" class="w-4 h-4"></svg>

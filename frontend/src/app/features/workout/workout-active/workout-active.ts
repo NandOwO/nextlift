@@ -79,6 +79,26 @@ export class WorkoutActiveComponent implements OnInit, OnDestroy {
 
   finishing: boolean = false;
 
+  /** Serie cuya ayuda del RPE esta abierta; solo una a la vez. */
+  ayudaRpeSet: any = null;
+
+  /** Escala de RPE con su etiqueta visible (Actividad 4 de la evaluacion). */
+  readonly opcionesRpe = [
+    { valor: 6, etiqueta: 'Fácil', reserva: 'te quedaban 4 o más repeticiones' },
+    { valor: 7, etiqueta: 'Medio', reserva: 'te quedaban 3 repeticiones' },
+    { valor: 8, etiqueta: 'Duro', reserva: 'te quedaban 2 repeticiones' },
+    { valor: 9, etiqueta: 'Muy duro', reserva: 'te quedaba 1 repetición' },
+    { valor: 10, etiqueta: 'Al fallo', reserva: 'no podías hacer ni una más' },
+  ];
+
+  reservaRpe(valor: number): string {
+    return this.opcionesRpe.find(o => o.valor === valor)?.reserva ?? '';
+  }
+
+  alternarAyudaRpe(set: any) {
+    this.ayudaRpeSet = this.ayudaRpeSet === set ? null : set;
+  }
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,

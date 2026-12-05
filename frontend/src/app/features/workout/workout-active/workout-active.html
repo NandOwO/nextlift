@@ -39,7 +39,7 @@
     <button 
       (click)="finishWorkout()"
       [disabled]="finishing"
-      class="px-4 py-2 bg-accent text-white font-bold rounded-xl hover:bg-accent/80 transition-colors border-0 cursor-pointer disabled:opacity-50 text-sm"
+      class="px-4 py-2 bg-accent text-on-accent font-bold rounded-xl hover:bg-accent/80 transition-colors border-0 cursor-pointer disabled:opacity-50 text-sm"
     >
       Terminar
     </button>
@@ -93,6 +93,18 @@
           </svg>
         </a>
           <p class="text-muted text-sm font-medium m-0">{{ currentExercise.sets.length }} series x {{ currentExercise.targetReps }} reps</p>
+          <!--
+            Acceso visible al historial. El nombre ya enlazaba a la progresion,
+            pero en las pruebas un participante no lo descubrio y fue a buscarla
+            fuera de la sesion: una flecha gris no se lee como boton.
+          -->
+          <a [routerLink]="['/ejercicio', currentExercise.exercise.id]"
+             class="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border-custom bg-canvas px-3 py-1.5 text-xs font-semibold text-text-primary no-underline transition-colors hover:border-accent">
+            <svg class="h-3.5 w-3.5 shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-4 3 3 5-6"/>
+            </svg>
+            Ver mi historial
+          </a>
         </div>
         <button (click)="openSwapModal()" class="p-2 bg-canvas rounded-lg text-text-primary hover:text-white cursor-pointer border border-border-custom hover:border-accent shrink-0" title="Sustituir Ejercicio">
           <svg lucideRefreshCw class="w-5 h-5"></svg>
@@ -199,15 +211,48 @@
 
             <!-- RPE Selector -->
             <div *ngIf="!set.completed" class="flex items-center gap-2 px-1 mt-1">
-              <span class="text-2xs font-bold text-subtle shrink-0">RPE:</span>
-              <div class="flex-1 flex justify-between gap-1">
-                <button *ngFor="let rpe of [6,7,8,9,10]" 
-                        (click)="set.rpe = rpe"
-                        class="flex-1 py-1 rounded text-xs font-bold transition-colors border-0 cursor-pointer"
-                        [ngClass]="{'bg-accent text-white': set.rpe === rpe, 'bg-surface text-text-primary': set.rpe !== rpe}">
-                  {{ rpe }}
+              <!--
+                Ayuda del RPE. En las pruebas de usabilidad un participante
+                principiante no supo que numero poner tras una serie dura: la
+                escala estaba, pero no decia que significa cada valor.
+              -->
+              <button type="button" (click)="alternarAyudaRpe(set)"
+                      class="inline-flex items-center gap-1 shrink-0 bg-transparent border-0 p-0 cursor-pointer text-2xs font-bold text-subtle hover:text-text-primary"
+                      [attr.aria-expanded]="ayudaRpeSet === set" aria-label="Qué significa el RPE">
+                RPE
+                <span class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-current text-[10px] leading-none">?</span>
+              </button>
+              <!--
+                Etiquetas visibles del RPE (Actividad 4, evaluacion de usabilidad).
+                Con solo el numero y la ayuda escondida tras el "?", los dos
+                participantes principiantes dudaron en la ultima serie. Ahora cada
+                boton dice el esfuerzo en palabras y, al elegir, se lee cuantas
+                repeticiones quedaban en reserva.
+              -->
+              <div class="flex-1 flex justify-between gap-1" role="radiogroup" aria-label="Esfuerzo de la serie (RPE)">
+                <button *ngFor="let op of opcionesRpe" type="button"
+                        (click)="set.rpe = op.valor"
+                        role="radio" [attr.aria-checked]="set.rpe === op.valor"
+                        [attr.aria-label]="'RPE ' + op.valor + ', ' + op.etiqueta"
+                        class="flex-1 min-w-0 flex flex-col items-center py-1 rounded transition-colors border-0 cursor-pointer"
+                        [ngClass]="{'bg-accent text-on-accent': set.rpe === op.valor, 'bg-surface text-text-primary': set.rpe !== op.valor}">
+                  <span class="text-xs font-bold leading-tight">{{ op.valor }}</span>
+                  <span class="text-[9px] font-semibold leading-tight tracking-tight whitespace-nowrap"
+                        [class.opacity-70]="set.rpe !== op.valor">{{ op.etiqueta }}</span>
                 </button>
               </div>
+            </div>
+            <p *ngIf="!set.completed && set.rpe && reservaRpe(set.rpe)" class="m-0 mt-1 px-1 text-2xs text-muted text-right" aria-live="polite">
+              RPE {{ set.rpe }} · {{ reservaRpe(set.rpe) }}
+            </p>
+            <div *ngIf="!set.completed && ayudaRpeSet === set"
+                 class="mt-2 mx-1 rounded-xl border border-border-custom bg-surface-alto px-3 py-2.5 text-xs leading-relaxed text-muted">
+              <p class="m-0 mb-1.5 font-semibold text-text-primary">RPE: cuánto esfuerzo te costó la serie</p>
+              <p class="m-0"><span class="font-bold text-text-primary">10</span> · no podías hacer ni una repetición más</p>
+              <p class="m-0"><span class="font-bold text-text-primary">9</span> · te quedaba 1 repetición</p>
+              <p class="m-0"><span class="font-bold text-text-primary">8</span> · te quedaban 2</p>
+              <p class="m-0"><span class="font-bold text-text-primary">7</span> · te quedaban 3</p>
+              <p class="m-0"><span class="font-bold text-text-primary">6</span> · te quedaban 4 o más</p>
             </div>
           </div>
         </div>
@@ -225,7 +270,7 @@
         <button *ngIf="currentIndex > 0" (click)="prevExercise()" class="flex-1 py-3 bg-surface border border-border-custom text-white hover:bg-canvas rounded-xl font-bold transition-colors border-0 cursor-pointer">
           Anterior
         </button>
-        <button (click)="nextExercise()" class="flex-1 py-3 bg-accent text-white hover:bg-accent/80 rounded-xl font-bold transition-colors border-0 cursor-pointer shadow-accent">
+        <button (click)="nextExercise()" class="flex-1 py-3 bg-accent text-on-accent hover:bg-accent/80 rounded-xl font-bold transition-colors border-0 cursor-pointer shadow-accent">
           {{ currentIndex < exercises.length - 1 ? 'Siguiente Ejercicio' : 'Volver a Lista' }}
         </button>
       </div>
