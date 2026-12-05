@@ -84,3 +84,34 @@ Thumbs.db
 # Lo que genera /brag: vídeos y composiciones, no código.
 brag-output/
 brag-output-*/
+
+# ---------------------------------------------------------------
+# Entregables del curso: no son codigo
+#
+# Los informes, las laminas y las capturas se entregan comprimidos aparte,
+# y aqui solo abultan: capturas-informe son 84 MB de PNG. El repositorio se
+# queda con lo que se compila y se ejecuta.
+#
+# Si algun dia hace falta versionar un documento, mejor en Markdown, que se
+# puede leer en un diff; un .docx es un zip binario y cada guardado cambia
+# el fichero entero.
+# ---------------------------------------------------------------
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+# Los temporales que deja Word con el documento abierto.
+~$*
+capturas-informe/
+
+# ---------------------------------------------------------------
+# Coleccion de Postman
+#
+# Se entrega aparte junto con el informe de pruebas, no por el repositorio.
+# OJO: estos ficheros ya estaban versionados, asi que ignorarlos no basta;
+# se sacaron del indice con `git rm --cached -r postman`. Siguen en el disco
+# y siguen estando en el historial de los commits anteriores.
+# ---------------------------------------------------------------
+postman/
