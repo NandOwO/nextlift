@@ -115,3 +115,14 @@ capturas-informe/
 # y siguen estando en el historial de los commits anteriores.
 # ---------------------------------------------------------------
 postman/
+
+# ---------------------------------------------------------------
+# Ajustes locales del asistente de codigo
+#
+# .claude/settings.json solo contenia dos permisos con rutas absolutas de la
+# carpeta de usuario de esta maquina, apuntando a scripts temporales que ya no
+# existen: no le sirve a nadie mas. skills-lock.json registraba una skill que
+# se uso para una tarea lateral, no para el proyecto.
+# ---------------------------------------------------------------
+.claude/
+skills-lock.json
