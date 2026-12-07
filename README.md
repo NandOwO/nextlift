@@ -149,8 +149,6 @@ retoma el proyecto:
 
 - `V1__baseline.sql` está vacío: las migraciones aplican cambios sobre una base que
   ya existe, pero no la crean desde cero.
-- Quedan pares de columnas heredadas que representan lo mismo (`started_at` y
-  `start_time`, `session_id` y `workout_session_id`).
 - Unos 460 nombres del catálogo de ejercicios arrastran una traducción automática
   defectuosa. El nombre en inglés está intacto, así que el arreglo es mecánico.
 - El token de refresco se guarda en `localStorage`; en una cookie `HttpOnly` estaría
